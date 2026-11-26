@@ -1,0 +1,55 @@
+name: Daily ROI Meta-Controller Check
+
+on:
+  schedule:
+    # Runs once every day at 00:00 UTC (09:00 KST) even when local PC is turned off
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  meta-daily-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Stage 4 Multi-Channel Meta-Controller (Zero External Deps)
+        env:
+          NUMERAI_MODEL_ID: ${{ vars.NUMERAI_MODEL_ID || '71d8744e-2d6d-4522-9720-9c70d50e9e08' }}
+          STAGE3_BASE_URL: ${{ vars.STAGE3_BASE_URL || 'https://cleanparse-a2a-api.onrender.com' }}
+          STAGE3_ADMIN_SECRET: ${{ secrets.STAGE3_ADMIN_SECRET }}
+          MONTHLY_SUB_TARGET_USD: ${{ vars.MONTHLY_SUB_TARGET_USD || '20.0' }}
+          FALLBACK_RESERVE_USD: ${{ vars.FALLBACK_RESERVE_USD || '20.0' }}
+        run: |
+          python controller.py --stage3-timeout 45 --stage3-retries 2
+
+      - name: Upload Self-Sustain Report & State Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: meta-controller-report-${{ github.run_number }}
+          path: |
+            artifacts/SELF_SUSTAIN_REPORT.md
+            meta_state.json
+          retention-days: 30
+
+      - name: Commit updated meta_state.json and report (if changed)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meta_state.json artifacts/SELF_SUSTAIN_REPORT.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(meta): daily self-sustain check $(date -u +'%Y-%m-%d')"
+            git push
+          else
+            echo "No state changes to commit."
+          fi
