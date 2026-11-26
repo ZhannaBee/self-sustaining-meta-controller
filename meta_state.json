@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T15:12:32.797511+00:00",
+  "timestamp_utc": "2026-11-26T15:15:10.533347+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -15,26 +15,19 @@
     {
       "channel_id": "stage1_bounty_watcher",
       "name": "Stage 1: Algora 24h Bounty Watcher",
-      "health": "healthy",
-      "state": "ACTIVE",
+      "health": "degraded",
+      "state": "CONSERVE",
       "marginal_cost_usd": 0.65,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.28,
-      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
-      "summary": "Watcher ready (24h/<=1 attempt) | Reserve=$20.00, Earned=$0.00, Spent=$0.00",
+      "latency_ms": 0.02,
+      "action": "Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
+      "summary": "Passive standby (budget_state.json not present in runtime workspace)",
       "details": {
-        "budget_file": "C:\\Users\\dlgns\\OneDrive\\바탕 화면\\Bounty\\budget_state.json",
+        "budget_file": "/home/runner/work/self-sustaining-meta-controller/budget_state.json",
         "watcher_mode": "24h_fresh_max1_attempt_unarchived",
-        "budget_file_found": true,
-        "watcher_script_found": true,
-        "reserve_usd": 20.0,
-        "earned_usd": 0.0,
-        "spent_today_usd": 0.0,
-        "spent_total_usd": 0.0,
-        "daily_hard_cap_usd": 2.0,
-        "monthly_sub_target_usd": 20.0,
-        "last_reset_date": "2026-11-24"
+        "budget_file_found": false,
+        "watcher_script_found": false
       },
       "error": null
     },
@@ -46,7 +39,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 284.91,
+      "latency_ms": 213.24,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Current Round=1407 | Latest Sub=R1407 (ON-TIME) | Pending first score resolution | StakeAtRisk=0.00 NMR",
       "details": {
@@ -74,7 +67,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 16438.25,
+      "latency_ms": 356.94,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Revenue=skipped_no_admin_secret",
       "details": {
@@ -95,6 +88,7 @@
     }
   ],
   "recommended_actions": [
+    "[Stage 1: Algora 24h Bounty Watcher -> CONSERVE] Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
     "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
   ],
   "history": [
@@ -107,6 +101,19 @@
       "monthly_coverage_pct": 0.0,
       "channel_states": {
         "stage1_bounty_watcher": "ACTIVE",
+        "stage2_numerai_cloud": "ACTIVE",
+        "stage3_micro_api": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-26T15:15:10.533347+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0,
+      "cumulative_revenue_usd": 0.0,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.0,
+      "channel_states": {
+        "stage1_bounty_watcher": "CONSERVE",
         "stage2_numerai_cloud": "ACTIVE",
         "stage3_micro_api": "ACTIVE"
       }
