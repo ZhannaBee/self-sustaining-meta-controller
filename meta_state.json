@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-26T15:15:10.533347+00:00",
+  "timestamp_utc": "2026-11-27T00:45:39.660900+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -20,7 +20,7 @@
       "marginal_cost_usd": 0.65,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.02,
+      "latency_ms": 0.04,
       "action": "Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
       "summary": "Passive standby (budget_state.json not present in runtime workspace)",
       "details": {
@@ -39,7 +39,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 213.24,
+      "latency_ms": 249.11,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Current Round=1407 | Latest Sub=R1407 (ON-TIME) | Pending first score resolution | StakeAtRisk=0.00 NMR",
       "details": {
@@ -67,9 +67,9 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 356.94,
+      "latency_ms": 17619.16,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
-      "summary": "HTTP 200 OK (1.0.0) | Revenue=skipped_no_admin_secret",
+      "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
         "base_url": "https://cleanparse-a2a-api.onrender.com",
         "service": "CleanParse A2A Micro-API",
@@ -81,8 +81,16 @@
         "llm_marginal_cost_usd": 0.0,
         "attempts": 1,
         "cold_start_recovered": false,
-        "revenue_status": "skipped_no_admin_secret",
-        "revenue_summary": null
+        "revenue_status": "collected",
+        "revenue_summary": {
+          "active_api_keys": 0,
+          "total_events": 0,
+          "billable_requests": 0,
+          "estimated_revenue_usd": 0.0,
+          "avg_duration_ms": 0.0,
+          "marginal_llm_cost_usd": 0.0,
+          "breakdown": []
+        }
       },
       "error": null
     }
@@ -107,6 +115,19 @@
     },
     {
       "timestamp_utc": "2026-11-26T15:15:10.533347+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0,
+      "cumulative_revenue_usd": 0.0,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.0,
+      "channel_states": {
+        "stage1_bounty_watcher": "CONSERVE",
+        "stage2_numerai_cloud": "ACTIVE",
+        "stage3_micro_api": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-11-27T00:45:39.660900+00:00",
       "global_state": "ACTIVE",
       "effective_reserve_usd": 20.0,
       "cumulative_revenue_usd": 0.0,
