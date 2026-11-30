@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-11-30T00:36:35.833283+00:00",
+  "timestamp_utc": "2026-11-30T15:24:23.866895+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -13,35 +13,16 @@
   "runway_days": 30.0,
   "channels": [
     {
-      "channel_id": "stage1_bounty_watcher",
-      "name": "Stage 1: Algora 24h Bounty Watcher",
-      "health": "degraded",
-      "state": "CONSERVE",
-      "marginal_cost_usd": 0.65,
-      "cumulative_revenue_usd": 0.0,
-      "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.05,
-      "action": "Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
-      "summary": "Passive standby (budget_state.json not present in runtime workspace)",
-      "details": {
-        "budget_file": "/home/runner/work/self-sustaining-meta-controller/budget_state.json",
-        "watcher_mode": "24h_fresh_max1_attempt_unarchived",
-        "budget_file_found": false,
-        "watcher_script_found": false
-      },
-      "error": null
-    },
-    {
-      "channel_id": "stage2_numerai_cloud",
-      "name": "Stage 2: Numerai v6.0 Cloud .pkl",
+      "channel_id": "numerai_v6",
+      "name": "Numerai v6.0 Cloud Model",
       "health": "degraded",
       "state": "CONSERVE",
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 188.91,
-      "action": "Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
-      "summary": "Current Round=1409 | Latest Sub=R1407 (BEHIND/AWAITING) | Pending first score resolution | StakeAtRisk=0.00 NMR",
+      "latency_ms": 353.14,
+      "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
+      "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
       "details": {
         "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
         "current_round": 1409,
@@ -57,17 +38,32 @@
         "payout_settled_usd": 0.0,
         "payout_pending_usd": 0.0
       },
-      "error": null
+      "error": null,
+      "errors": [
+        {
+          "timestamp_utc": "2026-11-30T15:24:06.387756+00:00",
+          "channel_id": "numerai_v6",
+          "channel_name": "Numerai v6.0 Cloud Model",
+          "severity": "warning",
+          "source": "graphql",
+          "status_code": null,
+          "message": "Submission behind current round (current=1409, latest_submitted=1407)",
+          "resolved": false
+        }
+      ],
+      "category": "Quant ML",
+      "connector": "numerai",
+      "url": "https://numer.ai"
     },
     {
-      "channel_id": "stage3_micro_api",
-      "name": "Stage 3: CleanParse A2A Micro-API",
+      "channel_id": "cleanparse_api",
+      "name": "1호기: CleanParse A2A API",
       "health": "healthy",
       "state": "ACTIVE",
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 16342.57,
+      "latency_ms": 17479.01,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
@@ -81,24 +77,82 @@
         "llm_marginal_cost_usd": 0.0,
         "attempts": 1,
         "cold_start_recovered": false,
-        "revenue_status": "collected",
-        "revenue_summary": {
-          "active_api_keys": 0,
-          "total_events": 0,
-          "billable_requests": 0,
-          "estimated_revenue_usd": 0.0,
-          "avg_duration_ms": 0.0,
-          "marginal_llm_cost_usd": 0.0,
-          "breakdown": []
-        }
+        "revenue_status": "skipped_no_admin_secret",
+        "billable_requests": 0,
+        "active_api_keys": 0,
+        "revenue_summary": null
       },
-      "error": null
+      "error": null,
+      "errors": [],
+      "category": "Micro-API",
+      "connector": "cleanparse_api",
+      "url": "https://cleanparse-a2a-api.onrender.com/docs"
+    },
+    {
+      "channel_id": "apify_saas_monitor",
+      "name": "2호기: Apify SaaS Monitor",
+      "health": "unconfigured",
+      "state": "UNCONFIGURED",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 0.0,
+      "action": "Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "summary": "Unconfigured: missing APIFY_TOKEN, APIFY_ACTOR_ID (set in GitHub Secrets/env to enable)",
+      "details": {
+        "configured": false,
+        "missing_env": [
+          "APIFY_TOKEN",
+          "APIFY_ACTOR_ID"
+        ]
+      },
+      "error": null,
+      "errors": [],
+      "category": "Apify PPE Actor",
+      "connector": "apify_actor",
+      "url": "https://console.apify.com/actors"
+    },
+    {
+      "channel_id": "gumroad_template_pack",
+      "name": "3호기: Gumroad 템플릿 팩",
+      "health": "unconfigured",
+      "state": "UNCONFIGURED",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 0.0,
+      "action": "Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "summary": "Unconfigured: missing GUMROAD_ACCESS_TOKEN (set in GitHub Secrets/env to enable)",
+      "details": {
+        "configured": false,
+        "missing_env": [
+          "GUMROAD_ACCESS_TOKEN"
+        ]
+      },
+      "error": null,
+      "errors": [],
+      "category": "Digital Product",
+      "connector": "gumroad",
+      "url": "https://app.gumroad.com/products"
     }
   ],
   "recommended_actions": [
-    "[Stage 1: Algora 24h Bounty Watcher -> CONSERVE] Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
-    "[Stage 2: Numerai v6.0 Cloud .pkl -> CONSERVE] Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
+    "[Numerai v6.0 Cloud Model -> CONSERVE] Degraded telemetry detected — keep running passively and review recent error logs or latency.",
+    "[2호기: Apify SaaS Monitor -> UNCONFIGURED] Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
+    "[3호기: Gumroad 템플릿 팩 -> UNCONFIGURED] Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
     "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
+  ],
+  "errors": [
+    {
+      "timestamp_utc": "2026-11-30T15:24:06.387756+00:00",
+      "channel_id": "numerai_v6",
+      "channel_name": "Numerai v6.0 Cloud Model",
+      "severity": "warning",
+      "source": "graphql",
+      "status_code": null,
+      "message": "Submission behind current round (current=1409, latest_submitted=1407)",
+      "resolved": false
+    }
   ],
   "history": [
     {
@@ -115,68 +169,17 @@
       }
     },
     {
-      "timestamp_utc": "2026-11-26T15:15:10.533347+00:00",
+      "timestamp_utc": "2026-11-30T15:24:23.866895+00:00",
       "global_state": "ACTIVE",
       "effective_reserve_usd": 20.0,
       "cumulative_revenue_usd": 0.0,
       "runway_days": 30.0,
       "monthly_coverage_pct": 0.0,
       "channel_states": {
-        "stage1_bounty_watcher": "CONSERVE",
-        "stage2_numerai_cloud": "ACTIVE",
-        "stage3_micro_api": "ACTIVE"
-      }
-    },
-    {
-      "timestamp_utc": "2026-11-27T00:45:39.660900+00:00",
-      "global_state": "ACTIVE",
-      "effective_reserve_usd": 20.0,
-      "cumulative_revenue_usd": 0.0,
-      "runway_days": 30.0,
-      "monthly_coverage_pct": 0.0,
-      "channel_states": {
-        "stage1_bounty_watcher": "CONSERVE",
-        "stage2_numerai_cloud": "ACTIVE",
-        "stage3_micro_api": "ACTIVE"
-      }
-    },
-    {
-      "timestamp_utc": "2026-11-28T00:42:49.832442+00:00",
-      "global_state": "ACTIVE",
-      "effective_reserve_usd": 20.0,
-      "cumulative_revenue_usd": 0.0,
-      "runway_days": 30.0,
-      "monthly_coverage_pct": 0.0,
-      "channel_states": {
-        "stage1_bounty_watcher": "CONSERVE",
-        "stage2_numerai_cloud": "ACTIVE",
-        "stage3_micro_api": "ACTIVE"
-      }
-    },
-    {
-      "timestamp_utc": "2026-11-29T00:31:16.286456+00:00",
-      "global_state": "ACTIVE",
-      "effective_reserve_usd": 20.0,
-      "cumulative_revenue_usd": 0.0,
-      "runway_days": 30.0,
-      "monthly_coverage_pct": 0.0,
-      "channel_states": {
-        "stage1_bounty_watcher": "CONSERVE",
-        "stage2_numerai_cloud": "CONSERVE",
-        "stage3_micro_api": "ACTIVE"
-      }
-    },
-    {
-      "timestamp_utc": "2026-11-30T00:36:35.833283+00:00",
-      "global_state": "ACTIVE",
-      "effective_reserve_usd": 20.0,
-      "cumulative_revenue_usd": 0.0,
-      "runway_days": 30.0,
-      "monthly_coverage_pct": 0.0,
-      "channel_states": {
-        "stage1_bounty_watcher": "CONSERVE",
-        "stage2_numerai_cloud": "CONSERVE",
-        "stage3_micro_api": "ACTIVE"
+        "numerai_v6": "CONSERVE",
+        "cleanparse_api": "ACTIVE",
+        "apify_saas_monitor": "UNCONFIGURED",
+        "gumroad_template_pack": "UNCONFIGURED"
       }
     }
   ]

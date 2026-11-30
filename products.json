@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "monthly_goal_usd": 20.0,
+  "fallback_reserve_usd": 20.0,
+  "products": [
+    {
+      "id": "numerai_v6",
+      "name": "Numerai v6.0 Cloud Model",
+      "category": "Quant ML",
+      "connector": "numerai",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://numer.ai",
+      "description": "Automated weekly tournament predictions (.pkl cloud runner) with live round submission & payout telemetry.",
+      "config": {
+        "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
+        "model_id_env": "NUMERAI_MODEL_ID",
+        "nmr_usd_price": 15.0,
+        "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "cleanparse_api",
+      "name": "1호기: CleanParse A2A API",
+      "category": "Micro-API",
+      "connector": "cleanparse_api",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://cleanparse-a2a-api.onrender.com/docs",
+      "description": "Zero-LLM deterministic document extraction REST & MCP micro-API hosted on Render.",
+      "config": {
+        "base_url": "https://cleanparse-a2a-api.onrender.com",
+        "base_url_env": "STAGE3_BASE_URL",
+        "admin_secret_env": "STAGE3_ADMIN_SECRET",
+        "timeout_sec": 25.0,
+        "max_retries": 2,
+        "retry_delay_sec": 2.0
+      }
+    },
+    {
+      "id": "apify_saas_monitor",
+      "name": "2호기: Apify SaaS Monitor",
+      "category": "Apify PPE Actor",
+      "connector": "apify_actor",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://console.apify.com/actors",
+      "description": "Pay-Per-Event ($0.01/company) B2B SaaS pricing & changelog delta diff monitor on Apify Store.",
+      "config": {
+        "token_env": "APIFY_TOKEN",
+        "actor_id_env": "APIFY_ACTOR_ID",
+        "event_price_usd": 0.01,
+        "runs_limit": 20,
+        "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "gumroad_template_pack",
+      "name": "3호기: Gumroad 템플릿 팩",
+      "category": "Digital Product",
+      "connector": "gumroad",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://app.gumroad.com/products",
+      "description": "Developer automation & AI workflow template packs sold via Gumroad.",
+      "config": {
+        "token_env": "GUMROAD_ACCESS_TOKEN",
+        "timeout_sec": 15.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Revenue & Error Control Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-elev: #111827;
+      --bg-card: #141c2c;
+      --bg-subtle: #1b2538;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.16);
+      --unconf: #94a3b8;
+      --unconf-soft: rgba(148, 163, 184, 0.14);
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", "Noto Sans KR", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.11);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.12);
+      --unconf: #64748b;
+      --unconf-soft: rgba(100, 116, 139, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-ok .dot { background: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-warn .dot { background: var(--warn); }
+    .pill-err { background: var(--err-soft); color: var(--err); }
+    .pill-err .dot { background: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+    .pill-unconf { background: var(--unconf-soft); color: var(--unconf); }
+    .pill-unconf .dot { background: var(--unconf); }
+    .pill-info { background: var(--accent-soft); color: var(--accent); }
+
+    .banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 0.84rem;
+      color: var(--text);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner.show { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.5s ease;
+    }
+
+    /* Section Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    /* Product Cards Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .prod-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .prod-name:hover { color: var(--accent); }
+
+    .prod-cat {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .prod-rev-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+    }
+
+    .prod-rev {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prod-lat {
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      color: var(--text-muted);
+    }
+
+    .metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .chip strong { color: var(--text); }
+
+    .prod-summary {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .prod-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* Errors Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .mono { font-family: var(--mono); font-size: 0.78rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .actions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .actions-list li {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      font-size: 0.83rem;
+      color: var(--text);
+    }
+
+    .hidden-input { display: none; }
+
+    @media (max-width: 640px) {
+      .container { padding: 16px 14px 40px; }
+      .kpi-value { font-size: 1.55rem; }
+      .chart-wrap { height: 230px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">MC</div>
+        <div>
+          <h1>Portfolio Revenue &amp; Error Control</h1>
+          <div class="brand-sub">
+            <span id="globalStateBadge" class="pill pill-ok"><span class="dot"></span>ACTIVE</span>
+            <span id="dataModeBadge" class="pill pill-info">LIVE</span>
+            <span id="lastUpdated">Updated: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnToggleMode" class="btn" title="Switch between live dashboard.json and demo dataset">Demo View</button>
+        <label class="btn" for="fileInput" title="Load a local dashboard.json file when opening via file://">Load JSON</label>
+        <input id="fileInput" class="hidden-input" type="file" accept=".json,application/json" />
+        <button id="btnRefresh" class="btn" title="Reload docs/data/dashboard.json">Refresh</button>
+        <button id="btnTheme" class="btn" title="Toggle Dark/Light Theme">Light Mode</button>
+      </div>
+    </header>
+
+    <div id="infoBanner" class="banner">
+      <span id="bannerText">Showing Demo Dataset because local file:// blocked fetch. Click "Load JSON" to inspect your local docs/data/dashboard.json.</span>
+      <button id="btnDismissBanner" class="btn" style="padding:4px 9px;">Dismiss</button>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Cumulative Revenue <span class="mono">USD</span></div>
+        <div id="kpiRevenue" class="kpi-value">$0.00</div>
+        <div id="kpiRevenueSub" class="kpi-sub">Projected monthly: $0.00 · Reserve: $20.00</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Monthly Goal ($20) Progress <span id="kpiGoalTarget" class="mono">$20/mo</span></div>
+        <div id="kpiGoalPct" class="kpi-value">0.0%</div>
+        <div class="progress-track"><div id="kpiGoalBar" class="progress-fill" style="width:0%"></div></div>
+        <div id="kpiGoalSub" class="kpi-sub">Runway: 30.0 days</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Healthy Channels <span class="mono">PLUGIN REGISTRY</span></div>
+        <div id="kpiHealthy" class="kpi-value">0 / 0</div>
+        <div id="kpiHealthySub" class="kpi-sub">Degraded: 0 · Down: 0 · Unconfigured: 0</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Unresolved Errors <span class="mono">REAL-TIME</span></div>
+        <div id="kpiErrors" class="kpi-value">0</div>
+        <div id="kpiErrorsSub" class="kpi-sub">All active alerts across channels</div>
+      </div>
+    </section>
+
+    <!-- 90-Day Daily Revenue Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Daily Revenue History (90-Day Rolling Window)</div>
+          <div class="panel-sub">Updated every 6 hours via GitHub Actions (`docs/data/dashboard.json`)</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="seg-group" id="chartModeGroup">
+            <button class="seg-btn active" data-mode="stacked">By Channel</button>
+            <button class="seg-btn" data-mode="total">Total Trend</button>
+          </div>
+          <div class="seg-group" id="chartRangeGroup">
+            <button class="seg-btn" data-range="7">7D</button>
+            <button class="seg-btn active" data-range="30">30D</button>
+            <button class="seg-btn" data-range="90">90D</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Dynamic Product Cards (Driven by products.json -> dashboard.json) -->
+    <section style="margin-bottom: 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+      <div>
+        <h2 class="panel-title">Monitored Products &amp; Channels</h2>
+        <p class="panel-sub">Auto-rendered from <code>products.json</code> — add a new product entry without touching UI or collector code</p>
+      </div>
+      <span id="productCountChip" class="pill pill-info">0 Channels</span>
+    </section>
+    <section id="productGrid" class="product-grid"></section>
+
+    <!-- Real-Time Error Log Panel -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Real-Time Error &amp; Incident Log</div>
+          <div class="panel-sub">HTTP failures, API timeouts, GraphQL errors, and failed Apify Actor runs</div>
+        </div>
+        <div class="seg-group" id="errorFilterGroup">
+          <button class="seg-btn active" data-filter="all">All</button>
+          <button class="seg-btn" data-filter="unresolved">Unresolved</button>
+          <button class="seg-btn" data-filter="critical">Critical</button>
+          <button class="seg-btn" data-filter="warning">Warning</button>
+        </div>
+      </div>
+      <div id="errorLogContainer" class="table-wrap"></div>
+    </section>
+
+    <!-- Recommended Actions -->
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Circuit Breaker Guidance &amp; Recommended Actions</div>
+          <div class="panel-sub">Automated ROI guardrails toward $20/mo self-sustainability</div>
+        </div>
+      </div>
+      <ul id="actionsList" class="actions-list"></ul>
+    </section>
+  </div>
+
+  <script>
+    const CHANNEL_PALETTE = [
+      "#3b82f6", "#10b981", "#f59e0b", "#a855f7",
+      "#ec4899", "#06b6d4", "#f97316", "#84cc16"
+    ];
+
+    function buildDemoData() {
+      const today = new Date();
+      const history = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today.getTime() - i * 86400000);
+        const ds = d.toISOString().slice(0, 10);
+        const step = 14 - i;
+        const num = +(step * 0.18).toFixed(2);
+        const cp = +(step * 0.24).toFixed(2);
+        const ap = +(step * 0.35).toFixed(2);
+        const gr = step >= 5 ? +(Math.floor((step - 4) / 3) * 4.0).toFixed(2) : 0;
+        history.push({
+          date: ds,
+          total_usd: +(num + cp + ap + gr).toFixed(2),
+          by_channel: {
+            numerai_v6: num,
+            cleanparse_api: cp,
+            apify_saas_monitor: ap,
+            gumroad_template_pack: gr
+          }
+        });
+      }
+      const last = history[history.length - 1];
+      return {
+        schema_version: "2.0",
+        generated_at_utc: today.toISOString(),
+        global: {
+          state: "ACTIVE",
+          self_sustaining: last.total_usd >= 20,
+          monthly_goal_usd: 20.0,
+          total_cumulative_revenue_usd: last.total_usd,
+          projected_monthly_revenue_usd: last.total_usd,
+          goal_progress_pct: +((last.total_usd / 20.0) * 100).toFixed(2),
+          monthly_coverage_pct: +((last.total_usd / 20.0) * 100).toFixed(2),
+          effective_reserve_usd: +(20.0 + last.total_usd).toFixed(2),
+          runway_days: +((20.0 + last.total_usd) / (20 / 30)).toFixed(1),
+          total_channels: 4,
+          healthy_channels: 3,
+          degraded_channels: 1,
+          down_channels: 0,
+          unconfigured_channels: 0,
+          unresolved_error_count: 1
+        },
+        channels: [
+          {
+            id: "numerai_v6",
+            name: "Numerai v6.0 Cloud Model",
+            category: "Quant ML",
+            connector: "numerai",
+            url: "https://numer.ai",
+            health: "healthy",
+            state: "ACTIVE",
+            marginal_cost_usd: 0.0,
+            cumulative_revenue_usd: last.by_channel.numerai_v6,
+            projected_monthly_revenue_usd: last.by_channel.numerai_v6,
+            latency_ms: 245.2,
+            summary: "Round=1408 | Latest Sub=R1408 (ON-TIME) | CORR=0.0318 | Stake=2.50 NMR",
+            action: "Healthy and within ROI/runway guardrails — continue automated execution.",
+            metrics: {
+              current_round: 1408,
+              latest_submitted_round: 1408,
+              at_risk_nmr: 2.5,
+              latest_scores: { neutral_corr: 0.0318 }
+            },
+            error: null
+          },
+          {
+            id: "cleanparse_api",
+            name: "1호기: CleanParse A2A API",
+            category: "Micro-API",
+            connector: "cleanparse_api",
+            url: "https://cleanparse-a2a-api.onrender.com/docs",
+            health: "healthy",
+            state: "ACTIVE",
+            marginal_cost_usd: 0.0,
+            cumulative_revenue_usd: last.by_channel.cleanparse_api,
+            projected_monthly_revenue_usd: last.by_channel.cleanparse_api,
+            latency_ms: 318.6,
+            summary: "HTTP 200 OK (1.0.0) | Billable=1680, EstRev=$3.3600, Keys=6",
+            action: "Healthy and within ROI/runway guardrails — continue automated execution.",
+            metrics: {
+              version: "1.0.0",
+              billable_requests: 1680,
+              active_api_keys: 6,
+              revenue_status: "collected"
+            },
+            error: null
+          },
+          {
+            id: "apify_saas_monitor",
+            name: "2호기: Apify SaaS Monitor",
+            category: "Apify PPE Actor",
+            connector: "apify_actor",
+            url: "https://console.apify.com/actors",
+            health: "degraded",
+            state: "CONSERVE",
+            marginal_cost_usd: 0.0,
+            cumulative_revenue_usd: last.by_channel.apify_saas_monitor,
+            projected_monthly_revenue_usd: last.by_channel.apify_saas_monitor,
+            latency_ms: 412.1,
+            summary: "Users=14 (30d=11) | Recent Runs: 19 ok / 1 fail (95.0%) | Rev=$4.9000",
+            action: "Degraded telemetry detected — review recent failed Actor run log.",
+            metrics: {
+              total_users: 14,
+              users_30d: 11,
+              recent_succeeded: 19,
+              recent_failed: 1,
+              success_rate_pct: 95.0,
+              charged_events_recent: 490
+            },
+            error: "Run r9X2a [TIMED-OUT]: Target site slow response"
+          },
+          {
+            id: "gumroad_template_pack",
+            name: "3호기: Gumroad 템플릿 팩",
+            category: "Digital Product",
+            connector: "gumroad",
+            url: "https://app.gumroad.com/products",
+            health: "healthy",
+            state: "ACTIVE",
+            marginal_cost_usd: 0.0,
+            cumulative_revenue_usd: last.by_channel.gumroad_template_pack,
+            projected_monthly_revenue_usd: last.by_channel.gumroad_template_pack,
+            latency_ms: 289.4,
+            summary: "Products=2 (Published=2) | Sales=3 | Revenue=$12.00",
+            action: "Healthy and within ROI/runway guardrails — continue automated execution.",
+            metrics: {
+              product_count: 2,
+              published_count: 2,
+              sales_count: 3,
+              revenue_usd: last.by_channel.gumroad_template_pack
+            },
+            error: null
+          }
+        ],
+        daily_revenue_history: history,
+        errors: [
+          {
+            timestamp_utc: today.toISOString(),
+            channel_id: "apify_saas_monitor",
+            channel_name: "2호기: Apify SaaS Monitor",
+            severity: "warning",
+            source: "apify_run",
+            status_code: null,
+            message: "Run r9X2a [TIMED-OUT]: Target competitor domain timed out after 15s",
+            resolved: false
+          },
+          {
+            timestamp_utc: new Date(today.getTime() - 21600000).toISOString(),
+            channel_id: "cleanparse_api",
+            channel_name: "1호기: CleanParse A2A API",
+            severity: "warning",
+            source: "http",
+            status_code: 503,
+            message: "Render free-tier cold start recovered on retry attempt 2",
+            resolved: true
+          }
+        ],
+        recommended_actions: [
+          "[Demo Mode] Showing simulated 14-day revenue trajectory across all 4 registered products.",
+          "[2호기: Apify SaaS Monitor -> CONSERVE] Review timed-out run r9X2a in Apify Console."
+        ]
+      };
+    }
+
+    const state = {
+      liveData: null,
+      currentData: null,
+      isDemo: false,
+      chartMode: "stacked",
+      chartRange: 30,
+      errorFilter: "all",
+      chartInstance: null
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtUsd(v) {
+      const num = Number(v || 0);
+      return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString(undefined, {
+        month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function healthPillClass(health) {
+      if (health === "healthy") return "pill-ok";
+      if (health === "degraded") return "pill-warn";
+      if (health === "down") return "pill-err";
+      return "pill-unconf";
+    }
+
+    function globalPillClass(gState) {
+      if (gState === "ACTIVE") return "pill-ok";
+      if (gState === "CONSERVE") return "pill-warn";
+      return "pill-err";
+    }
+
+    function extractKeyChips(ch) {
+      const m = ch.metrics || {};
+      const chips = [];
+      if (ch.health === "unconfigured") {
+        const missing = (m.missing_env || []).join(", ");
+        if (missing) chips.push(["Required Env", missing]);
+        return chips;
+      }
+      if (ch.connector === "numerai") {
+        if (m.current_round != null) chips.push(["Round", "R" + m.current_round]);
+        if (m.latest_submitted_round != null) chips.push(["Submitted", "R" + m.latest_submitted_round]);
+        const scores = m.latest_scores || {};
+        const corr = scores.neutral_corr ?? scores.canon_neutral_corr ?? scores.corr20v2 ?? scores.v2_corr20;
+        if (corr != null) chips.push(["CORR", Number(corr).toFixed(4)]);
+        if (m.at_risk_nmr != null) chips.push(["Stake", Number(m.at_risk_nmr).toFixed(2) + " NMR"]);
+      } else if (ch.connector === "cleanparse_api") {
+        if (m.version) chips.push(["Ver", m.version]);
+        if (m.billable_requests != null) chips.push(["Billable", m.billable_requests]);
+        if (m.active_api_keys != null) chips.push(["API Keys", m.active_api_keys]);
+        if (m.revenue_status) chips.push(["Rev Sync", m.revenue_status]);
+      } else if (ch.connector === "apify_actor") {
+        if (m.total_users != null) chips.push(["Users", m.total_users]);
+        if (m.users_30d != null) chips.push(["30d Active", m.users_30d]);
+        if (m.success_rate_pct != null) chips.push(["Success", m.success_rate_pct + "%"]);
+        if (m.recent_failed != null) chips.push(["Failed Runs", m.recent_failed]);
+      } else if (ch.connector === "gumroad") {
+        if (m.sales_count != null) chips.push(["Sales", m.sales_count]);
+        if (m.published_count != null) chips.push(["Published", m.published_count]);
+      } else {
+        chips.push(["Connector", ch.connector || "custom"]);
+      }
+      return chips;
+    }
+
+    function renderAll() {
+      const data = state.currentData;
+      if (!data) return;
+      const g = data.global || {};
+      const channels = data.channels || [];
+
+      // Header badges
+      const gBadge = document.getElementById("globalStateBadge");
+      gBadge.className = "pill " + globalPillClass(g.state);
+      gBadge.innerHTML = `<span class="dot"></span>${escapeHtml(g.state || "ACTIVE")}`;
+
+      const modeBadge = document.getElementById("dataModeBadge");
+      modeBadge.textContent = state.isDemo ? "DEMO DATA" : "LIVE DATA";
+      modeBadge.className = "pill " + (state.isDemo ? "pill-warn" : "pill-info");
+      document.getElementById("btnToggleMode").textContent = state.isDemo ? "Switch to Live" : "Demo View";
+
+      document.getElementById("lastUpdated").textContent = `Updated: ${fmtTime(data.generated_at_utc)} (UTC: ${(data.generated_at_utc || "").slice(0, 16).replace("T", " ")})`;
+
+      // KPIs
+      document.getElementById("kpiRevenue").textContent = fmtUsd(g.total_cumulative_revenue_usd);
+      document.getElementById("kpiRevenueSub").textContent =
+        `Projected/mo: ${fmtUsd(g.projected_monthly_revenue_usd)} · Reserve: ${fmtUsd(g.effective_reserve_usd)}`;
+
+      const goal = Number(g.monthly_goal_usd || 20);
+      const pct = Number(g.goal_progress_pct ?? g.monthly_coverage_pct ?? 0);
+      document.getElementById("kpiGoalTarget").textContent = `$${goal.toFixed(0)}/mo`;
+      document.getElementById("kpiGoalPct").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("kpiGoalBar").style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      const gap = Math.max(0, goal - Number(g.total_cumulative_revenue_usd || 0));
+      document.getElementById("kpiGoalSub").textContent =
+        gap <= 0
+          ? `Self-sustaining achieved! · Runway: ${Number(g.runway_days || 0).toFixed(1)}d`
+          : `Remaining gap: ${fmtUsd(gap)} · Runway: ${Number(g.runway_days || 0).toFixed(1)}d`;
+
+      document.getElementById("kpiHealthy").textContent = `${g.healthy_channels ?? 0} / ${g.total_channels ?? channels.length}`;
+      document.getElementById("kpiHealthySub").textContent =
+        `Degraded: ${g.degraded_channels ?? 0} · Down: ${g.down_channels ?? 0} · Unconfigured: ${g.unconfigured_channels ?? 0}`;
+
+      const errCount = Number(g.unresolved_error_count ?? 0);
+      const kpiErrEl = document.getElementById("kpiErrors");
+      kpiErrEl.textContent = String(errCount);
+      kpiErrEl.style.color = errCount > 0 ? "var(--err)" : "var(--ok)";
+      document.getElementById("kpiErrorsSub").textContent =
+        errCount > 0 ? `${errCount} active alert(s) require inspection` : "Zero unresolved errors across all channels";
+
+      // Product Cards Grid
+      document.getElementById("productCountChip").textContent = `${channels.length} Registered`;
+      const grid = document.getElementById("productGrid");
+      grid.innerHTML = channels.map((ch) => {
+        const chipsHtml = extractKeyChips(ch)
+          .map(([k, v]) => `<span class="chip">${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></span>`)
+          .join("");
+        const titleHtml = ch.url
+          ? `<a class="prod-name" href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ch.name)} ↗</a>`
+          : `<span class="prod-name">${escapeHtml(ch.name)}</span>`;
+        return `
+          <article class="product-card">
+            <div class="prod-top">
+              <div>
+                ${titleHtml}
+                <div class="prod-cat">${escapeHtml(ch.category)} · ${escapeHtml(ch.connector)}</div>
+              </div>
+              <span class="pill ${healthPillClass(ch.health)}"><span class="dot"></span>${escapeHtml(ch.health)}</span>
+            </div>
+            <div class="prod-rev-row">
+              <div class="prod-rev">${fmtUsd(ch.cumulative_revenue_usd)}</div>
+              <div class="prod-lat">${Number(ch.latency_ms || 0).toFixed(0)} ms</div>
+            </div>
+            ${chipsHtml ? `<div class="metric-chips">${chipsHtml}</div>` : ""}
+            <div class="prod-summary">${escapeHtml(ch.summary)}</div>
+            <div class="prod-footer">
+              <span>State: <strong>${escapeHtml(ch.state)}</strong></span>
+              <span>Cost: ${ch.marginal_cost_usd > 0 ? fmtUsd(ch.marginal_cost_usd) + "/call" : "$0/call"}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Error Log Panel
+      renderErrors();
+
+      // Actions List
+      const actions = data.recommended_actions || [];
+      document.getElementById("actionsList").innerHTML = actions.length
+        ? actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")
+        : `<li>All systems operating nominally.</li>`;
+
+      // Revenue Chart
+      renderChart();
+    }
+
+    function renderErrors() {
+      const container = document.getElementById("errorLogContainer");
+      const allErrors = (state.currentData && state.currentData.errors) || [];
+      const filtered = allErrors.filter((e) => {
+        if (state.errorFilter === "unresolved") return !e.resolved;
+        if (state.errorFilter === "critical") return (e.severity || "").toLowerCase() === "critical";
+        if (state.errorFilter === "warning") return (e.severity || "").toLowerCase() === "warning";
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">✓ No matching errors — all active channels are clean.</div>`;
+        return;
+      }
+
+      const rows = filtered.map((e) => {
+        const sev = (e.severity || "warning").toLowerCase();
+        const sevClass = sev === "critical" ? "pill-err" : "pill-warn";
+        const statusPill = e.resolved
+          ? `<span class="pill pill-ok">Resolved</span>`
+          : `<span class="pill pill-err">Active</span>`;
+        const srcText = e.status_code ? `${e.source || "http"} (${e.status_code})` : (e.source || "exception");
+        return `
+          <tr>
+            <td class="mono" title="${escapeHtml(e.timestamp_utc)}">${escapeHtml(fmtTime(e.timestamp_utc))}</td>
+            <td><span class="pill ${sevClass}">${escapeHtml(sev)}</span></td>
+            <td><strong>${escapeHtml(e.channel_name || e.channel_id)}</strong></td>
+            <td class="mono">${escapeHtml(srcText)}</td>
+            <td>${escapeHtml(e.message)}</td>
+            <td>${statusPill}</td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Severity</th>
+              <th>Channel</th>
+              <th>Source / HTTP</th>
+              <th>Error Detail</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById("revenueChart");
+      if (typeof Chart === "undefined") return;
+
+      const data = state.currentData;
+      const fullHist = (data && data.daily_revenue_history) || [];
+      const sliced = fullHist.slice(-state.chartRange);
+      const labels = sliced.map((d) => d.date);
+
+      const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+      const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+      const textColor = isDark ? "#94a3b8" : "#475569";
+
+      const channels = (data && data.channels) || [];
+      const channelNameMap = Object.fromEntries(channels.map((c) => [c.id, c.name]));
+
+      let datasets = [];
+      let chartType = "bar";
+      if (state.chartMode === "total") {
+        chartType = "line";
+        datasets = [{
+          label: "Total Cumulative Revenue (USD)",
+          data: sliced.map((d) => Number(d.total_usd || 0)),
+          borderColor: "#3b82f6",
+          backgroundColor: "rgba(59, 130, 246, 0.18)",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 3
+        }];
+      } else {
+        chartType = "bar";
+        const allIds = new Set(channels.map((c) => c.id));
+        sliced.forEach((row) => Object.keys(row.by_channel || {}).forEach((k) => allIds.add(k)));
+        datasets = Array.from(allIds).map((cid, idx) => ({
+          label: channelNameMap[cid] || cid,
+          data: sliced.map((row) => Number((row.by_channel && row.by_channel[cid]) || 0)),
+          backgroundColor: CHANNEL_PALETTE[idx % CHANNEL_PALETTE.length],
+          borderRadius: 4,
+          maxBarThickness: 36
+        }));
+      }
+
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+
+      state.chartInstance = new Chart(canvas, {
+        type: chartType,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: textColor, boxWidth: 12, padding: 14 }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtUsd(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: chartType === "bar",
+              grid: { display: false },
+              ticks: { color: textColor, maxRotation: 0 }
+            },
+            y: {
+              stacked: chartType === "bar",
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                callback: (v) => "$" + v
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById("infoBanner");
+      document.getElementById("bannerText").textContent = msg;
+      b.classList.add("show");
+    }
+
+    function hideBanner() {
+      document.getElementById("infoBanner").classList.remove("show");
+    }
+
+    async function loadLiveDashboard() {
+      try {
+        const resp = await fetch(`./data/dashboard.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        state.liveData = json;
+        state.currentData = json;
+        state.isDemo = false;
+        hideBanner();
+        renderAll();
+      } catch (err) {
+        state.currentData = buildDemoData();
+        state.isDemo = true;
+        showBanner(
+          "Live ./data/dashboard.json could not be fetched (normal when opened directly via file://). Showing interactive Demo Mode — click 'Load JSON' to inspect your local dashboard.json."
+        );
+        renderAll();
+      }
+    }
+
+    // Theme management
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("mc_theme", theme);
+      document.getElementById("btnTheme").textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      if (state.currentData) renderChart();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("mc_theme") || "dark";
+      applyTheme(savedTheme);
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      document.getElementById("btnRefresh").addEventListener("click", () => loadLiveDashboard());
+
+      document.getElementById("btnToggleMode").addEventListener("click", () => {
+        if (state.isDemo && state.liveData) {
+          state.isDemo = false;
+          state.currentData = state.liveData;
+          hideBanner();
+        } else if (state.isDemo && !state.liveData) {
+          loadLiveDashboard();
+          return;
+        } else {
+          state.isDemo = true;
+          state.currentData = buildDemoData();
+          showBanner("Viewing interactive Demo Dataset. Click 'Switch to Live' to return to real telemetry.");
+        }
+        renderAll();
+      });
+
+      document.getElementById("btnDismissBanner").addEventListener("click", hideBanner);
+
+      document.getElementById("fileInput").addEventListener("change", (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state.liveData = parsed;
+            state.currentData = parsed;
+            state.isDemo = false;
+            hideBanner();
+            renderAll();
+          } catch (e) {
+            showBanner(`Invalid JSON file: ${e.message}`);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.querySelectorAll("#chartModeGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#chartModeGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.chartMode = btn.dataset.mode;
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll("#chartRangeGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#chartRangeGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.chartRange = Number(btn.dataset.range);
+          renderChart();
+        });
+      });
+
+      document.querySelectorAll("#errorFilterGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#errorFilterGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.errorFilter = btn.dataset.filter;
+          renderErrors();
+        });
+      });
+
+      loadLiveDashboard();
+    });
+  </script>
+</body>
+</html>

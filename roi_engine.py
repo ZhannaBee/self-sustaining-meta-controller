@@ -14,7 +14,7 @@ class ChannelDecision:
     channel_id: str
     name: str
     health: str
-    state: str  # "ACTIVE" | "CONSERVE" | "HIBERNATE"
+    state: str  # "ACTIVE" | "CONSERVE" | "HIBERNATE" | "UNCONFIGURED"
     marginal_cost_usd: float
     cumulative_revenue_usd: float
     projected_monthly_revenue_usd: float
@@ -23,6 +23,10 @@ class ChannelDecision:
     summary: str
     details: Dict[str, Any]
     error: Optional[str] = None
+    errors: List[Dict[str, Any]] = dataclasses.field(default_factory=list)
+    category: str = "Product"
+    connector: str = "custom"
+    url: Optional[str] = None
 
 
 @dataclasses.dataclass
@@ -41,6 +45,7 @@ class MetaEvaluation:
     runway_days: float
     channels: List[ChannelDecision]
     recommended_actions: List[str]
+    errors: List[Dict[str, Any]] = dataclasses.field(default_factory=list)
 
 
 def compute_global_state(
@@ -49,14 +54,7 @@ def compute_global_state(
     runway_days: float,
     monthly_coverage_pct: float,
 ) -> str:
-    """Circuit breaker state machine for overall portfolio survival.
-
-    Rules:
-      - If projected monthly revenue already covers >= 100% of subscription target ($20/mo): ACTIVE
-      - Else if reserve <= $0 or runway < 10 days: HIBERNATE
-      - Else if runway < 30 days: CONSERVE
-      - Else (runway >= 30 days): ACTIVE
-    """
+    """Circuit breaker state machine for overall portfolio survival."""
     if monthly_coverage_pct >= 100.0:
         return "ACTIVE"
     if effective_reserve_usd <= 0.0 or runway_days < 10.0:
@@ -67,12 +65,15 @@ def compute_global_state(
 
 
 def assign_channel_state(global_state: str, telemetry: ChannelTelemetry) -> tuple[str, str]:
-    """Determine per-channel ACTIVE / CONSERVE / HIBERNATE state and next action.
+    """Determine per-channel state (ACTIVE / CONSERVE / HIBERNATE / UNCONFIGURED) and next action."""
+    if telemetry.health == "unconfigured":
+        missing = telemetry.details.get("missing_env") or []
+        hint = f" ({', '.join(missing)})" if missing else ""
+        return (
+            "UNCONFIGURED",
+            f"Awaiting API credentials{hint} — add secrets in GitHub Actions or environment to activate live telemetry.",
+        )
 
-    Zero-marginal-cost cloud channels (Stage 2 Numerai .pkl, Stage 3 Render Micro-API)
-    preserve revenue generation even under CONSERVE, whereas LLM-token-spending channels
-    (Stage 1) throttle down aggressively to protect reserve runway.
-    """
     is_zero_cost = telemetry.marginal_cost_usd <= 0.0
 
     if telemetry.health == "down":
@@ -96,7 +97,7 @@ def assign_channel_state(global_state: str, telemetry: ChannelTelemetry) -> tupl
         if telemetry.health == "degraded":
             return (
                 "CONSERVE",
-                "Operating in CONSERVE with degraded telemetry (e.g. cold-start/missing local state); monitor next cycle.",
+                "Operating in CONSERVE with degraded telemetry (e.g. cold-start/partial errors); monitor next cycle.",
             )
         if is_zero_cost:
             return (
@@ -112,7 +113,7 @@ def assign_channel_state(global_state: str, telemetry: ChannelTelemetry) -> tupl
     if telemetry.health == "degraded":
         return (
             "CONSERVE",
-            "Degraded telemetry detected — keep running passively and verify missing config/cold-start latency.",
+            "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
         )
     return (
         "ACTIVE",
@@ -128,16 +129,14 @@ def evaluate_portfolio(
     previous_state: Optional[Dict[str, Any]] = None,
     now_utc: Optional[dt.datetime] = None,
 ) -> MetaEvaluation:
-    """Aggregate 3-channel telemetry into a unified ROI & self-sustainability decision."""
+    """Aggregate multi-product telemetry into a unified ROI, health, and error evaluation."""
     now = now_utc or dt.datetime.now(dt.timezone.utc)
 
-    # Pull reserve & spend baseline from Stage 1 budget_state if available, else previous meta_state or default
     stage1 = next((c for c in channels if c.channel_id == "stage1_bounty_watcher"), None)
     if stage1 and stage1.details.get("budget_file_found"):
         base_reserve = float(stage1.details.get("reserve_usd", fallback_reserve_usd))
         spent_total = float(stage1.details.get("spent_total_usd", 0.0))
         stage1_earned = float(stage1.details.get("earned_usd", 0.0))
-        # Stage 1 reserve_usd already reflects stage1_earned - spent_total; add Stage 2 & Stage 3 revenue on top
         non_s1_revenue = sum(
             c.cumulative_revenue_usd for c in channels if c.channel_id != "stage1_bounty_watcher"
         )
@@ -155,7 +154,9 @@ def evaluate_portfolio(
     daily_burn = max(monthly_sub_target_usd / 30.0, 0.01)
     runway_days = round(effective_reserve / daily_burn, 2)
     monthly_coverage_pct = round(
-        (projected_monthly_rev / monthly_sub_target_usd) * 100.0 if monthly_sub_target_usd > 0 else 100.0,
+        (projected_monthly_rev / monthly_sub_target_usd) * 100.0
+        if monthly_sub_target_usd > 0
+        else 100.0,
         2,
     )
     self_sustaining = monthly_coverage_pct >= 100.0
@@ -168,9 +169,26 @@ def evaluate_portfolio(
 
     decisions: List[ChannelDecision] = []
     actions: List[str] = []
+    aggregated_errors: List[Dict[str, Any]] = []
 
     for tel in channels:
         ch_state, action = assign_channel_state(global_state, tel)
+        tel_errors = list(tel.errors or [])
+        if not tel_errors and tel.error and tel.health in ("down", "degraded"):
+            tel_errors.append(
+                {
+                    "timestamp_utc": now.isoformat(),
+                    "channel_id": tel.channel_id,
+                    "channel_name": tel.name,
+                    "severity": "critical" if tel.health == "down" else "warning",
+                    "source": "exception",
+                    "status_code": None,
+                    "message": str(tel.error),
+                    "resolved": False,
+                }
+            )
+        aggregated_errors.extend(tel_errors)
+
         decisions.append(
             ChannelDecision(
                 channel_id=tel.channel_id,
@@ -185,6 +203,10 @@ def evaluate_portfolio(
                 summary=tel.summary,
                 details=tel.details,
                 error=tel.error,
+                errors=tel_errors,
+                category=tel.category,
+                connector=tel.connector,
+                url=tel.url,
             )
         )
         if ch_state != "ACTIVE" or tel.error:
@@ -215,4 +237,5 @@ def evaluate_portfolio(
         runway_days=runway_days,
         channels=decisions,
         recommended_actions=actions,
+        errors=aggregated_errors,
     )

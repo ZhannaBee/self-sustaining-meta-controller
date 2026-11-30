@@ -1,0 +1,161 @@
+{
+  "schema_version": "2.0",
+  "generated_at_utc": "2026-11-30T15:24:23.866895+00:00",
+  "global": {
+    "state": "ACTIVE",
+    "self_sustaining": false,
+    "monthly_goal_usd": 20.0,
+    "total_cumulative_revenue_usd": 0.0,
+    "projected_monthly_revenue_usd": 0.0,
+    "goal_progress_pct": 0.0,
+    "monthly_coverage_pct": 0.0,
+    "effective_reserve_usd": 20.0,
+    "runway_days": 30.0,
+    "total_channels": 4,
+    "healthy_channels": 1,
+    "degraded_channels": 1,
+    "down_channels": 0,
+    "unconfigured_channels": 2,
+    "unresolved_error_count": 1
+  },
+  "channels": [
+    {
+      "id": "numerai_v6",
+      "name": "Numerai v6.0 Cloud Model",
+      "category": "Quant ML",
+      "connector": "numerai",
+      "url": "https://numer.ai",
+      "health": "degraded",
+      "state": "CONSERVE",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 353.14,
+      "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
+      "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
+      "metrics": {
+        "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
+        "current_round": 1409,
+        "latest_submitted_round": 1407,
+        "submitted_rounds_recent": [
+          1407
+        ],
+        "submitted_current_round": false,
+        "latest_scores": {},
+        "at_risk_nmr": 0.0,
+        "payout_settled_nmr": 0.0,
+        "payout_pending_nmr": 0.0,
+        "payout_settled_usd": 0.0,
+        "payout_pending_usd": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "cleanparse_api",
+      "name": "1호기: CleanParse A2A API",
+      "category": "Micro-API",
+      "connector": "cleanparse_api",
+      "url": "https://cleanparse-a2a-api.onrender.com/docs",
+      "health": "healthy",
+      "state": "ACTIVE",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 17479.01,
+      "summary": "HTTP 200 OK (1.0.0) | Revenue=skipped_no_admin_secret",
+      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
+      "metrics": {
+        "base_url": "https://cleanparse-a2a-api.onrender.com",
+        "service": "CleanParse A2A Micro-API",
+        "version": "1.0.0",
+        "protocols": [
+          "rest",
+          "mcp-jsonrpc-2.0"
+        ],
+        "llm_marginal_cost_usd": 0.0,
+        "attempts": 1,
+        "cold_start_recovered": false,
+        "revenue_status": "skipped_no_admin_secret",
+        "billable_requests": 0,
+        "active_api_keys": 0,
+        "revenue_summary": null
+      },
+      "error": null
+    },
+    {
+      "id": "apify_saas_monitor",
+      "name": "2호기: Apify SaaS Monitor",
+      "category": "Apify PPE Actor",
+      "connector": "apify_actor",
+      "url": "https://console.apify.com/actors",
+      "health": "unconfigured",
+      "state": "UNCONFIGURED",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 0.0,
+      "summary": "Unconfigured: missing APIFY_TOKEN, APIFY_ACTOR_ID (set in GitHub Secrets/env to enable)",
+      "action": "Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "metrics": {
+        "configured": false,
+        "missing_env": [
+          "APIFY_TOKEN",
+          "APIFY_ACTOR_ID"
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "gumroad_template_pack",
+      "name": "3호기: Gumroad 템플릿 팩",
+      "category": "Digital Product",
+      "connector": "gumroad",
+      "url": "https://app.gumroad.com/products",
+      "health": "unconfigured",
+      "state": "UNCONFIGURED",
+      "marginal_cost_usd": 0.0,
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 0.0,
+      "summary": "Unconfigured: missing GUMROAD_ACCESS_TOKEN (set in GitHub Secrets/env to enable)",
+      "action": "Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "metrics": {
+        "configured": false,
+        "missing_env": [
+          "GUMROAD_ACCESS_TOKEN"
+        ]
+      },
+      "error": null
+    }
+  ],
+  "daily_revenue_history": [
+    {
+      "date": "2026-11-30",
+      "total_usd": 0.0,
+      "by_channel": {
+        "numerai_v6": 0.0,
+        "cleanparse_api": 0.0,
+        "apify_saas_monitor": 0.0,
+        "gumroad_template_pack": 0.0
+      }
+    }
+  ],
+  "errors": [
+    {
+      "timestamp_utc": "2026-11-30T15:24:06.387756+00:00",
+      "channel_id": "numerai_v6",
+      "channel_name": "Numerai v6.0 Cloud Model",
+      "severity": "warning",
+      "source": "graphql",
+      "status_code": null,
+      "message": "Submission behind current round (current=1409, latest_submitted=1407)",
+      "resolved": false
+    }
+  ],
+  "recommended_actions": [
+    "[Numerai v6.0 Cloud Model -> CONSERVE] Degraded telemetry detected — keep running passively and review recent error logs or latency.",
+    "[2호기: Apify SaaS Monitor -> UNCONFIGURED] Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
+    "[3호기: Gumroad 템플릿 팩 -> UNCONFIGURED] Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
+    "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
+  ]
+}
