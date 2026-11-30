@@ -1,6 +1,6 @@
 # Autonomous Portfolio Revenue & Error Control Report
 
-- **Generated (UTC):** `2026-11-30T15:28:26.518000+00:00`
+- **Generated (UTC):** `2026-11-30T18:57:57.456437+00:00`
 - **Global Circuit Breaker:** **🟢 ACTIVE**
 - **Self-Sustaining Status:** `NO (Accumulating)`
 - **Active Unresolved Errors:** `1`
@@ -20,8 +20,8 @@
 
 | Channel | Category | Health | State | Cumul. Revenue | Latency | Telemetry Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Numerai v6.0 Cloud Model** | `Quant ML` | ⚠️ degraded | **🟡 CONSERVE** | `$0.0000` | `261 ms` | Round=1409 \| Latest Sub=R1407 (BEHIND) \| Pending score resolution \| Stake=0.00 NMR |
-| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `599 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
+| **Numerai v6.0 Cloud Model** | `Quant ML` | ⚠️ degraded | **🟡 CONSERVE** | `$0.0000` | `215 ms` | Round=1409 \| Latest Sub=R1407 (BEHIND) \| Pending score resolution \| Stake=0.00 NMR |
+| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `17521 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
 | **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ⚙️ unconfigured | **⚪ UNCONFIGURED** | `$0.0000` | `0 ms` | Unconfigured: missing APIFY_TOKEN, APIFY_ACTOR_ID (set in GitHub Secrets/env to enable) |
 | **3호기: Gumroad 템플릿 팩** | `Digital Product` | ⚙️ unconfigured | **⚪ UNCONFIGURED** | `$0.0000` | `0 ms` | Unconfigured: missing GUMROAD_ACCESS_TOKEN (set in GitHub Secrets/env to enable) |
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-11-30T15:28:26.518000+00:00",
+  "generated_at_utc": "2026-11-30T18:57:57.456437+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
@@ -30,7 +30,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 260.51,
+      "latency_ms": 215.38,
       "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
       "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
       "metrics": {
@@ -61,7 +61,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 598.71,
+      "latency_ms": 17521.37,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -150,7 +150,7 @@
   ],
   "errors": [
     {
-      "timestamp_utc": "2026-11-30T15:28:25.919141+00:00",
+      "timestamp_utc": "2026-11-30T18:57:39.934943+00:00",
       "channel_id": "numerai_v6",
       "channel_name": "Numerai v6.0 Cloud Model",
       "severity": "warning",
