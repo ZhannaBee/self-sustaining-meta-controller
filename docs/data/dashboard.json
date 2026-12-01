@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-01T10:17:34.805466+00:00",
+  "generated_at_utc": "2026-12-01T13:58:11.764170+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
@@ -30,14 +30,15 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 160.26,
-      "summary": "Round=1409 | Latest Sub=R1409 (SELF-HEALED fallback=9375322b) | Rows=7030 | Stake=0.00 NMR",
+      "latency_ms": 309.77,
+      "summary": "Round=1410 | Latest Sub=R1410 (ON-TIME) | Pending score resolution | Stake=0.00 NMR",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
         "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
-        "current_round": 1409,
-        "latest_submitted_round": 1409,
+        "current_round": 1410,
+        "latest_submitted_round": 1410,
         "submitted_rounds_recent": [
+          1410,
           1409,
           1407
         ],
@@ -58,21 +59,6 @@
           "triggerStatus": "model_failed",
           "updatedAt": "2026-11-26T14:19:58Z",
           "validationStatus": "invalid"
-        },
-        "self_healing": {
-          "attempted": true,
-          "succeeded": true,
-          "dry_run": false,
-          "submission_id": "9375322b-4938-4a78-82ff-038a3fda7103",
-          "round_number": 1409,
-          "live_date": "2026-11-27",
-          "n_rows": 7030,
-          "pred_min": 7.1e-05,
-          "pred_max": 0.999929,
-          "pred_mean": 0.5,
-          "elapsed_sec": 5.64,
-          "error": null,
-          "status": "recovered"
         }
       },
       "error": null
@@ -88,7 +74,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 27335.96,
+      "latency_ms": 21416.46,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -128,7 +114,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0014,
       "projected_monthly_revenue_usd": 0.0014,
-      "latency_ms": 509.07,
+      "latency_ms": 466.64,
       "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -159,7 +145,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 174.07,
+      "latency_ms": 187.49,
       "summary": "Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
