@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-01T13:58:11.764170+00:00",
+  "timestamp_utc": "2026-12-01T19:50:56.857253+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -20,7 +20,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 309.77,
+      "latency_ms": 155.11,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Round=1410 | Latest Sub=R1410 (ON-TIME) | Pending score resolution | Stake=0.00 NMR",
       "details": {
@@ -65,7 +65,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 21416.46,
+      "latency_ms": 17377.89,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
@@ -106,7 +106,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0014,
       "projected_monthly_revenue_usd": 0.0014,
-      "latency_ms": 466.64,
+      "latency_ms": 420.7,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
       "details": {
@@ -138,16 +138,23 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 187.49,
+      "latency_ms": 201.7,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
-      "summary": "Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
+      "summary": "Products=2 (Published=2) | Sales=0 | Revenue=$0.00",
       "details": {
         "configured": true,
-        "product_count": 1,
-        "published_count": 1,
+        "product_count": 2,
+        "published_count": 2,
         "sales_count": 0,
         "revenue_usd": 0.0,
         "products": [
+          {
+            "id": "4Eq23DpEga-2tli81C4Wlw==",
+            "name": "2026 Etsy Multi-SKU Profit & Ad Tracker (Excel & Google Sheets)",
+            "published": true,
+            "sales_count": 0,
+            "revenue_usd": 0.0
+          },
           {
             "id": "LBxrzuz4YxLpXoczHm3aLA==",
             "name": "AI Competitor Pricing & Web Intel Automation Pack (n8n + Make)",
@@ -282,6 +289,20 @@
     },
     {
       "timestamp_utc": "2026-12-01T13:58:11.764170+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0014,
+      "cumulative_revenue_usd": 0.0014,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.01,
+      "channel_states": {
+        "numerai_v6": "ACTIVE",
+        "cleanparse_api": "ACTIVE",
+        "apify_saas_monitor": "ACTIVE",
+        "gumroad_template_pack": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T19:50:56.857253+00:00",
       "global_state": "ACTIVE",
       "effective_reserve_usd": 20.0014,
       "cumulative_revenue_usd": 0.0014,
