@@ -1,21 +1,21 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-01T01:20:54.273539+00:00",
+  "generated_at_utc": "2026-12-01T03:21:24.760826+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
     "monthly_goal_usd": 20.0,
-    "total_cumulative_revenue_usd": 0.0,
-    "projected_monthly_revenue_usd": 0.0,
-    "goal_progress_pct": 0.0,
-    "monthly_coverage_pct": 0.0,
-    "effective_reserve_usd": 20.0,
+    "total_cumulative_revenue_usd": 0.0014,
+    "projected_monthly_revenue_usd": 0.0014,
+    "goal_progress_pct": 0.01,
+    "monthly_coverage_pct": 0.01,
+    "effective_reserve_usd": 20.0014,
     "runway_days": 30.0,
     "total_channels": 4,
-    "healthy_channels": 1,
+    "healthy_channels": 3,
     "degraded_channels": 1,
     "down_channels": 0,
-    "unconfigured_channels": 2,
+    "unconfigured_channels": 0,
     "unresolved_error_count": 1
   },
   "channels": [
@@ -30,7 +30,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 198.63,
+      "latency_ms": 192.98,
       "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
       "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
       "metrics": {
@@ -61,7 +61,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 17673.64,
+      "latency_ms": 17662.75,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -96,20 +96,28 @@
       "category": "Apify PPE Actor",
       "connector": "apify_actor",
       "url": "https://console.apify.com/actors",
-      "health": "unconfigured",
-      "state": "UNCONFIGURED",
+      "health": "healthy",
+      "state": "ACTIVE",
       "marginal_cost_usd": 0.0,
-      "cumulative_revenue_usd": 0.0,
-      "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.0,
-      "summary": "Unconfigured: missing APIFY_TOKEN, APIFY_ACTOR_ID (set in GitHub Secrets/env to enable)",
-      "action": "Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "cumulative_revenue_usd": 0.0014,
+      "projected_monthly_revenue_usd": 0.0014,
+      "latency_ms": 345.16,
+      "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
+      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
-        "configured": false,
-        "missing_env": [
-          "APIFY_TOKEN",
-          "APIFY_ACTOR_ID"
-        ]
+        "configured": true,
+        "actor_id": "sObe6l6HHksM31l78",
+        "actor_title": "Apify Saas Pricing Monitor",
+        "total_users": 1,
+        "users_30d": 0,
+        "total_runs": 3,
+        "recent_runs_checked": 3,
+        "recent_succeeded": 3,
+        "recent_failed": 0,
+        "recent_running": 0,
+        "success_rate_pct": 100.0,
+        "charged_events_recent": 0,
+        "estimated_revenue_usd": 0.0014
       },
       "error": null
     },
@@ -119,18 +127,28 @@
       "category": "Digital Product",
       "connector": "gumroad",
       "url": "https://app.gumroad.com/products",
-      "health": "unconfigured",
-      "state": "UNCONFIGURED",
+      "health": "healthy",
+      "state": "ACTIVE",
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.0,
-      "summary": "Unconfigured: missing GUMROAD_ACCESS_TOKEN (set in GitHub Secrets/env to enable)",
-      "action": "Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
+      "latency_ms": 213.4,
+      "summary": "Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
+      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
-        "configured": false,
-        "missing_env": [
-          "GUMROAD_ACCESS_TOKEN"
+        "configured": true,
+        "product_count": 1,
+        "published_count": 1,
+        "sales_count": 0,
+        "revenue_usd": 0.0,
+        "products": [
+          {
+            "id": "LBxrzuz4YxLpXoczHm3aLA==",
+            "name": "AI Competitor Pricing & Web Intel Automation Pack (n8n + Make)",
+            "published": true,
+            "sales_count": 0,
+            "revenue_usd": 0.0
+          }
         ]
       },
       "error": null
@@ -149,18 +167,18 @@
     },
     {
       "date": "2026-12-01",
-      "total_usd": 0.0,
+      "total_usd": 0.0014,
       "by_channel": {
         "numerai_v6": 0.0,
         "cleanparse_api": 0.0,
-        "apify_saas_monitor": 0.0,
+        "apify_saas_monitor": 0.0014,
         "gumroad_template_pack": 0.0
       }
     }
   ],
   "errors": [
     {
-      "timestamp_utc": "2026-12-01T01:20:36.599776+00:00",
+      "timestamp_utc": "2026-12-01T03:21:06.539317+00:00",
       "channel_id": "numerai_v6",
       "channel_name": "Numerai v6.0 Cloud Model",
       "severity": "warning",
@@ -172,8 +190,6 @@
   ],
   "recommended_actions": [
     "[Numerai v6.0 Cloud Model -> CONSERVE] Degraded telemetry detected — keep running passively and review recent error logs or latency.",
-    "[2호기: Apify SaaS Monitor -> UNCONFIGURED] Awaiting API credentials (APIFY_TOKEN, APIFY_ACTOR_ID) — add secrets in GitHub Actions or environment to activate live telemetry.",
-    "[3호기: Gumroad 템플릿 팩 -> UNCONFIGURED] Awaiting API credentials (GUMROAD_ACCESS_TOKEN) — add secrets in GitHub Actions or environment to activate live telemetry.",
     "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
   ]
 }
