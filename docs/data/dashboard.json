@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-01T03:21:24.760826+00:00",
+  "generated_at_utc": "2026-12-01T08:17:03.008773+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
@@ -30,7 +30,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 192.98,
+      "latency_ms": 152.7,
       "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
       "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
       "metrics": {
@@ -61,7 +61,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 17662.75,
+      "latency_ms": 17259.75,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -101,7 +101,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0014,
       "projected_monthly_revenue_usd": 0.0014,
-      "latency_ms": 345.16,
+      "latency_ms": 565.55,
       "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -132,7 +132,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 213.4,
+      "latency_ms": 210.91,
       "summary": "Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -178,7 +178,7 @@
   ],
   "errors": [
     {
-      "timestamp_utc": "2026-12-01T03:21:06.539317+00:00",
+      "timestamp_utc": "2026-12-01T08:16:44.972406+00:00",
       "channel_id": "numerai_v6",
       "channel_name": "Numerai v6.0 Cloud Model",
       "severity": "warning",
