@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-01T08:17:03.008773+00:00",
+  "timestamp_utc": "2026-12-01T10:17:34.805466+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -15,42 +15,58 @@
     {
       "channel_id": "numerai_v6",
       "name": "Numerai v6.0 Cloud Model",
-      "health": "degraded",
-      "state": "CONSERVE",
+      "health": "healthy",
+      "state": "ACTIVE",
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 152.7,
-      "action": "Degraded telemetry detected — keep running passively and review recent error logs or latency.",
-      "summary": "Round=1409 | Latest Sub=R1407 (BEHIND) | Pending score resolution | Stake=0.00 NMR",
+      "latency_ms": 160.26,
+      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
+      "summary": "Round=1409 | Latest Sub=R1409 (SELF-HEALED fallback=9375322b) | Rows=7030 | Stake=0.00 NMR",
       "details": {
         "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
         "current_round": 1409,
-        "latest_submitted_round": 1407,
+        "latest_submitted_round": 1409,
         "submitted_rounds_recent": [
+          1409,
           1407
         ],
-        "submitted_current_round": false,
+        "submitted_current_round": true,
         "latest_scores": {},
         "at_risk_nmr": 0.0,
         "payout_settled_nmr": 0.0,
         "payout_pending_nmr": 0.0,
         "payout_settled_usd": 0.0,
-        "payout_pending_usd": 0.0
+        "payout_pending_usd": 0.0,
+        "latest_cloud_upload": {
+          "dataVersion": "v6.0 (no diagnostics)",
+          "diagnosticsStatus": null,
+          "dockerImage": "numerai_predict_py_3_13:e782c7d",
+          "filename": "numerai_v6_model-0uVRljTyL77D.pkl",
+          "id": "4b52e9bc-a068-4541-8ed2-1e5772ddddec",
+          "insertedAt": "2026-11-26T14:19:58Z",
+          "triggerStatus": "model_failed",
+          "updatedAt": "2026-11-26T14:19:58Z",
+          "validationStatus": "invalid"
+        },
+        "self_healing": {
+          "attempted": true,
+          "succeeded": true,
+          "dry_run": false,
+          "submission_id": "9375322b-4938-4a78-82ff-038a3fda7103",
+          "round_number": 1409,
+          "live_date": "2026-11-27",
+          "n_rows": 7030,
+          "pred_min": 7.1e-05,
+          "pred_max": 0.999929,
+          "pred_mean": 0.5,
+          "elapsed_sec": 5.64,
+          "error": null,
+          "status": "recovered"
+        }
       },
       "error": null,
-      "errors": [
-        {
-          "timestamp_utc": "2026-12-01T08:16:44.972406+00:00",
-          "channel_id": "numerai_v6",
-          "channel_name": "Numerai v6.0 Cloud Model",
-          "severity": "warning",
-          "source": "graphql",
-          "status_code": null,
-          "message": "Submission behind current round (current=1409, latest_submitted=1407)",
-          "resolved": false
-        }
-      ],
+      "errors": [],
       "category": "Quant ML",
       "connector": "numerai",
       "url": "https://numer.ai"
@@ -63,7 +79,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 17259.75,
+      "latency_ms": 27335.96,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
@@ -104,7 +120,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0014,
       "projected_monthly_revenue_usd": 0.0014,
-      "latency_ms": 565.55,
+      "latency_ms": 509.07,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
       "details": {
@@ -136,7 +152,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 210.91,
+      "latency_ms": 174.07,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -163,21 +179,9 @@
     }
   ],
   "recommended_actions": [
-    "[Numerai v6.0 Cloud Model -> CONSERVE] Degraded telemetry detected — keep running passively and review recent error logs or latency.",
     "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
   ],
-  "errors": [
-    {
-      "timestamp_utc": "2026-12-01T08:16:44.972406+00:00",
-      "channel_id": "numerai_v6",
-      "channel_name": "Numerai v6.0 Cloud Model",
-      "severity": "warning",
-      "source": "graphql",
-      "status_code": null,
-      "message": "Submission behind current round (current=1409, latest_submitted=1407)",
-      "resolved": false
-    }
-  ],
+  "errors": [],
   "history": [
     {
       "timestamp_utc": "2026-11-26T15:12:32.797511+00:00",
@@ -271,6 +275,20 @@
       "monthly_coverage_pct": 0.01,
       "channel_states": {
         "numerai_v6": "CONSERVE",
+        "cleanparse_api": "ACTIVE",
+        "apify_saas_monitor": "ACTIVE",
+        "gumroad_template_pack": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-01T10:17:34.805466+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0014,
+      "cumulative_revenue_usd": 0.0014,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.01,
+      "channel_states": {
+        "numerai_v6": "ACTIVE",
         "cleanparse_api": "ACTIVE",
         "apify_saas_monitor": "ACTIVE",
         "gumroad_template_pack": "ACTIVE"

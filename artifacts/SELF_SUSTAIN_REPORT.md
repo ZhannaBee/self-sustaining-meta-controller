@@ -1,9 +1,9 @@
 # Autonomous Portfolio Revenue & Error Control Report
 
-- **Generated (UTC):** `2026-12-01T08:17:03.008773+00:00`
+- **Generated (UTC):** `2026-12-01T10:17:34.805466+00:00`
 - **Global Circuit Breaker:** **🟢 ACTIVE**
 - **Self-Sustaining Status:** `NO (Accumulating)`
-- **Active Unresolved Errors:** `1`
+- **Active Unresolved Errors:** `0`
 
 ## 1. Financial Runway & Monthly Goal ($20) KPIs
 
@@ -20,16 +20,11 @@
 
 | Channel | Category | Health | State | Cumul. Revenue | Latency | Telemetry Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Numerai v6.0 Cloud Model** | `Quant ML` | ⚠️ degraded | **🟡 CONSERVE** | `$0.0000` | `153 ms` | Round=1409 \| Latest Sub=R1407 (BEHIND) \| Pending score resolution \| Stake=0.00 NMR |
-| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `17260 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
-| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0014` | `566 ms` | Users=1 (30d=0) \| Recent Runs: 3 ok / 0 fail (100.0%) \| Rev=$0.0014 |
-| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `211 ms` | Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
-
-## 3. Active Error Log
-
-- **[WARNING]** `Numerai v6.0 Cloud Model` (graphql): Submission behind current round (current=1409, latest_submitted=1407)
+| **Numerai v6.0 Cloud Model** | `Quant ML` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `160 ms` | Round=1409 \| Latest Sub=R1409 (SELF-HEALED fallback=9375322b) \| Rows=7030 \| Stake=0.00 NMR |
+| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `27336 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
+| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0014` | `509 ms` | Users=1 (30d=0) \| Recent Runs: 3 ok / 0 fail (100.0%) \| Rev=$0.0014 |
+| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `174 ms` | Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
 
 ## 4. Recommended Actions
 
-- [Numerai v6.0 Cloud Model -> CONSERVE] Degraded telemetry detected — keep running passively and review recent error logs or latency.
 - [Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target.
