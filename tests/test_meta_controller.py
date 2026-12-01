@@ -35,6 +35,20 @@ from collectors import (
     load_products_config,
 )
 from controller import run_meta_controller
+from issue_alerter import (
+    ALERT_LABEL,
+    compute_incident_fingerprint,
+    extract_persistent_errors,
+    sync_persistent_error_issues,
+)
+from numerai_fallback import (
+    DEFAULT_MODEL_META_PATH,
+    DEFAULT_MODEL_XZ_PATH,
+    check_fallback_needed,
+    format_and_validate_submission_csv,
+    load_compressed_booster_text,
+    run_numerai_fallback_submission,
+)
 from report_generator import build_dashboard_payload, render_markdown_report, save_outputs
 from roi_engine import assign_channel_state, compute_global_state, evaluate_portfolio
 
@@ -454,3 +468,311 @@ def test_github_actions_workflow_and_web_dashboard_files() -> None:
     assert "errorLogContainer" in html
     assert "productGrid" in html
     assert "data-theme" in html
+
+    # Verify self-healing & issue-alerting workflow enhancements
+    assert wf["permissions"]["contents"] == "write"
+    assert wf["permissions"]["issues"] == "write"
+    assert "numerai_fallback.py --check-needed" in step_runs
+    assert "requirements-numerai-fallback.txt" in step_runs
+    assert "issue_alerter.py --dashboard docs/data/dashboard.json" in step_runs
+    controller_step = next(s for s in job["steps"] if "python controller.py" in str(s.get("run", "")))
+    assert "NUMERAI_PUBLIC_ID" in controller_step["env"]
+    assert "NUMERAI_SECRET_KEY" in controller_step["env"]
+
+
+def test_compressed_model_artifact_and_fallback_csv_validation() -> None:
+    assert DEFAULT_MODEL_XZ_PATH.exists()
+    assert DEFAULT_MODEL_META_PATH.exists()
+    assert DEFAULT_MODEL_XZ_PATH.stat().st_size < 1_000_000  # < 1 MB lightweight repo footprint
+
+    text = load_compressed_booster_text(DEFAULT_MODEL_XZ_PATH)
+    assert text.startswith("tree\n")
+    assert "Tree=0" in text
+    assert "\r\n" not in text
+
+    meta = json.loads(DEFAULT_MODEL_META_PATH.read_text(encoding="utf-8"))
+    assert len(meta["feature_cols"]) == 351
+    assert meta["neutralize_proportion"] == pytest.approx(0.5)
+
+    csv_bytes, stats = format_and_validate_submission_csv(
+        ["000100 KR", "AAPL US"],
+        [0.25, 0.75],
+    )
+    assert csv_bytes.decode("utf-8").splitlines()[0] == "numerai_ticker,signal"
+    assert stats["n_rows"] == 2
+    assert 0.0 < stats["pred_min"] < stats["pred_max"] < 1.0
+
+    with pytest.raises(ValueError, match="Duplicate"):
+        format_and_validate_submission_csv(["AAPL US", "AAPL US"], [0.4, 0.6])
+    with pytest.raises(ValueError, match="strict \\(0, 1\\)"):
+        format_and_validate_submission_csv(["AAPL US"], [1.0])
+
+
+def test_numerai_fallback_preflight_and_upload_flow(tmp_path: Path) -> None:
+    def mock_behind_api(url: str, **kwargs):
+        q = (kwargs.get("payload") or {}).get("query", "")
+        if "dataset(" in q:
+            return 200, {"data": {"dataset": "https://s3.example.com/v6.0/live.parquet"}}
+        if "submission_upload_auth" in q:
+            assert kwargs["headers"]["Authorization"] == "Token pub_id$sec_key"
+            return 200, {
+                "data": {
+                    "submission_upload_auth": {
+                        "filename": "remote_fallback.csv",
+                        "url": "https://s3.example.com/upload/put",
+                    }
+                }
+            }
+        if "create_submission" in q:
+            assert kwargs["headers"]["Authorization"] == "Token pub_id$sec_key"
+            return 200, {"data": {"create_submission": {"id": "sub-uuid-9999"}}}
+        return 200, {
+            "data": {
+                "rounds": [{"number": 1409}],
+                "submissionScores": [],
+                "v2RoundModelPerformances": [{"roundNumber": 1407, "atRisk": "0", "submissionScores": []}],
+            }
+        }
+
+    # Preflight without secrets -> False
+    chk_no_sec = check_fallback_needed(env={}, requester=mock_behind_api)
+    assert chk_no_sec["needs_fallback"] is False
+
+    # Preflight with secrets while BEHIND -> True
+    chk_behind = check_fallback_needed(
+        env={"NUMERAI_PUBLIC_ID": "pub_id", "NUMERAI_SECRET_KEY": "sec_key"},
+        requester=mock_behind_api,
+    )
+    assert chk_behind["needs_fallback"] is True
+    assert chk_behind["current_round"] == 1409
+    assert chk_behind["latest_submitted_round"] == 1407
+
+    put_captured: Dict[str, Any] = {}
+
+    def mock_download(url: str, dest: Path) -> Path:
+        assert "live.parquet" in url
+        dest.write_bytes(b"PAR1dummy")
+        return dest
+
+    def mock_predict(parquet_path: Path, **kwargs):
+        assert parquet_path.exists()
+        return ["TICK1 US", "TICK2 US"], [0.25, 0.75], {"n_rows": 2, "live_date": "2026-11-27"}
+
+    def mock_put(url: str, data: bytes, **kwargs) -> int:
+        put_captured["url"] = url
+        put_captured["csv"] = data.decode("utf-8")
+        return 200
+
+    res = run_numerai_fallback_submission(
+        model_id="71d8744e-2d6d-4522-9720-9c70d50e9e08",
+        public_id="pub_id",
+        secret_key="sec_key",
+        current_round=1409,
+        requester=mock_behind_api,
+        downloader=mock_download,
+        predictor=mock_predict,
+        put_uploader=mock_put,
+    )
+    assert res["succeeded"] is True
+    assert res["submission_id"] == "sub-uuid-9999"
+    assert res["n_rows"] == 2
+    assert put_captured["url"] == "https://s3.example.com/upload/put"
+    assert put_captured["csv"].startswith("numerai_ticker,signal\nTICK1 US,")
+
+
+def test_controller_self_healing_recovery_and_failure_escalation(tmp_path: Path) -> None:
+    def mock_router(url: str, **kwargs):
+        if "numer.ai" in url:
+            q = (kwargs.get("payload") or {}).get("query", "")
+            if "computePickles" in q:
+                return 200, {
+                    "data": {
+                        "computePickles": [
+                            {
+                                "id": "4b52e9bc-a068-4541-8ed2-1e5772dddde",
+                                "validationStatus": "FAILED",
+                                "triggerStatus": "FAILED",
+                            }
+                        ]
+                    }
+                }
+            return 200, {
+                "data": {
+                    "rounds": [{"number": 1409}],
+                    "submissionScores": [],
+                    "v2RoundModelPerformances": [{"roundNumber": 1407, "atRisk": "0", "submissionScores": []}],
+                }
+            }
+        if "cleanparse" in url and url.endswith("/health"):
+            return 200, {"status": "ok", "version": "1.0.0"}
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    # 1. Successful self-healing recovery clears warning and marks Numerai healthy
+    dash_ok = tmp_path / "dash_ok.json"
+    ev_ok = run_meta_controller(
+        products_path=ROOT / "products.json",
+        state_path=tmp_path / "state_ok.json",
+        report_path=tmp_path / "report_ok.md",
+        dashboard_path=dash_ok,
+        env={"NUMERAI_PUBLIC_ID": "pub_1", "NUMERAI_SECRET_KEY": "sec_1"},
+        requester=mock_router,
+        numerai_fallback_fn=lambda **kw: {
+            "attempted": True,
+            "succeeded": True,
+            "submission_id": "sub-healed-1409",
+            "round_number": kw["current_round"],
+            "n_rows": 7030,
+            "error": None,
+        },
+    )
+    num_ch = next(c for c in ev_ok.channels if c.channel_id == "numerai_v6")
+    assert num_ch.health == "healthy"
+    assert num_ch.state == "ACTIVE"
+    assert num_ch.details["submitted_current_round"] is True
+    assert num_ch.details["latest_submitted_round"] == 1409
+    assert num_ch.details["self_healing"]["status"] == "recovered"
+    assert num_ch.details["latest_cloud_upload"]["validationStatus"] == "FAILED"
+    assert "SELF-HEALED" in num_ch.summary
+    assert extract_persistent_errors(json.loads(dash_ok.read_text(encoding="utf-8"))) == []
+
+    # 2. Failed self-healing escalates to severity="error" for GitHub Issue alerting
+    dash_fail = tmp_path / "dash_fail.json"
+    run_meta_controller(
+        products_path=ROOT / "products.json",
+        state_path=tmp_path / "state_fail.json",
+        report_path=tmp_path / "report_fail.md",
+        dashboard_path=dash_fail,
+        env={"NUMERAI_PUBLIC_ID": "pub_1", "NUMERAI_SECRET_KEY": "sec_1"},
+        requester=mock_router,
+        numerai_fallback_fn=lambda **kw: (_ for _ in ()).throw(RuntimeError("S3 403 Forbidden")),
+    )
+    persistent = extract_persistent_errors(json.loads(dash_fail.read_text(encoding="utf-8")))
+    assert len(persistent) == 1
+    assert persistent[0]["severity"] == "error"
+    assert persistent[0]["source"] == "self_healing"
+    assert "S3 403 Forbidden" in persistent[0]["message"]
+
+
+def test_issue_alerter_create_deduplicate_and_autoclose() -> None:
+    dashboard_with_errors = {
+        "generated_at_utc": "2026-12-01T12:00:00+00:00",
+        "global": {"state": "ACTIVE"},
+        "channels": [{"id": "cleanparse_api", "metrics": {}}],
+        "errors": [
+            {
+                "channel_id": "numerai_v6",
+                "channel_name": "Numerai",
+                "severity": "warning",
+                "source": "graphql",
+                "message": "Warning only (should not open issue)",
+                "resolved": False,
+            },
+            {
+                "channel_id": "cleanparse_api",
+                "channel_name": "1호기: CleanParse A2A API",
+                "severity": "critical",
+                "source": "http",
+                "status_code": 502,
+                "message": "/health unreachable: HTTP 502",
+                "resolved": False,
+            },
+            {
+                "channel_id": "gumroad_template_pack",
+                "channel_name": "Gumroad",
+                "severity": "critical",
+                "source": "http",
+                "status_code": 500,
+                "message": "Already resolved error",
+                "resolved": True,
+            },
+        ],
+    }
+
+    persistent = extract_persistent_errors(dashboard_with_errors)
+    assert len(persistent) == 1
+    assert persistent[0]["channel_id"] == "cleanparse_api"
+
+    stored_issues: list[Dict[str, Any]] = []
+    api_calls: list[tuple[str, str]] = []
+
+    def mock_github_api(url: str, *, method: str = "GET", token: str, payload=None, **kwargs):
+        api_calls.append((method, url))
+        if method == "GET" and "/issues?" in url:
+            return 200, [i for i in stored_issues if i["state"] == "open"]
+        if method == "POST" and url.endswith("/labels"):
+            return 201, {"name": ALERT_LABEL}
+        if method == "POST" and url.endswith("/issues"):
+            issue = {
+                "number": len(stored_issues) + 1,
+                "title": payload["title"],
+                "body": payload["body"],
+                "labels": payload["labels"],
+                "state": "open",
+                "html_url": f"https://github.com/ZhannaBee/repo/issues/{len(stored_issues) + 1}",
+            }
+            stored_issues.append(issue)
+            return 201, issue
+        if method == "POST" and "/comments" in url:
+            return 201, {"id": 1}
+        if method == "PATCH" and "/issues/" in url:
+            num = int(url.rstrip("/").split("/")[-1])
+            for i in stored_issues:
+                if i["number"] == num:
+                    i["state"] = payload["state"]
+            return 200, {"number": num, "state": payload["state"]}
+        raise AssertionError(f"Unexpected GitHub API call: {method} {url}")
+
+    # 1. First run creates ONE issue
+    r1 = sync_persistent_error_issues(
+        dashboard_with_errors,
+        repo="ZhannaBee/self-sustaining-meta-controller",
+        token="ghs_test",
+        run_url="https://github.com/ZhannaBee/self-sustaining-meta-controller/actions/runs/1",
+        api_fn=mock_github_api,
+    )
+    assert r1["action"] == "created_issue"
+    assert r1["issue_number"] == 1
+    assert len(stored_issues) == 1
+
+    # 2. Second run with same error skips duplicate!
+    r2 = sync_persistent_error_issues(
+        dashboard_with_errors,
+        repo="ZhannaBee/self-sustaining-meta-controller",
+        token="ghs_test",
+        api_fn=mock_github_api,
+    )
+    assert r2["action"] == "skipped_duplicate"
+    assert r2["reason"] == "exact_fingerprint_open"
+    assert len(stored_issues) == 1
+
+    # 3. Third run with different error message on SAME channel also skips creating duplicate!
+    dash_changed_msg = json.loads(json.dumps(dashboard_with_errors))
+    dash_changed_msg["errors"][1]["message"] = "/health unreachable: TimeoutError"
+    assert compute_incident_fingerprint(extract_persistent_errors(dash_changed_msg)) != r1["fingerprint"]
+    r3 = sync_persistent_error_issues(
+        dash_changed_msg,
+        repo="ZhannaBee/self-sustaining-meta-controller",
+        token="ghs_test",
+        api_fn=mock_github_api,
+    )
+    assert r3["action"] == "skipped_duplicate"
+    assert r3["reason"] == "same_channels_open"
+    assert len(stored_issues) == 1
+
+    # 4. Fourth run after recovery auto-closes the open issue!
+    dash_recovered = {
+        "generated_at_utc": "2026-12-01T18:00:00+00:00",
+        "global": {"state": "ACTIVE"},
+        "channels": [],
+        "errors": [],
+    }
+    r4 = sync_persistent_error_issues(
+        dash_recovered,
+        repo="ZhannaBee/self-sustaining-meta-controller",
+        token="ghs_test",
+        api_fn=mock_github_api,
+    )
+    assert r4["action"] == "closed_recovered"
+    assert r4["closed_issues"] == [1]
+    assert stored_issues[0]["state"] == "closed"
+

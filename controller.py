@@ -31,14 +31,124 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from collectors import (
+    ChannelTelemetry,
     DEFAULT_NUMERAI_MODEL_ID,
     DEFAULT_STAGE3_BASE_URL,
     collect_all_products,
     http_json_request,
     load_products_config,
+    make_error_event,
 )
 from report_generator import render_markdown_report, save_outputs
 from roi_engine import MetaEvaluation, evaluate_portfolio
+
+
+def _default_numerai_fallback(**kwargs: Any) -> Dict[str, Any]:
+    """Lazy-import wrapper so normal zero-dependency runs do not import ML libs."""
+    from numerai_fallback import run_numerai_fallback_submission
+
+    return run_numerai_fallback_submission(**kwargs)
+
+
+def attempt_numerai_self_healing(
+    channels: List[ChannelTelemetry],
+    *,
+    env: Optional[Mapping[str, str]] = None,
+    enable_fallback: bool = True,
+    fallback_fn: Callable[..., Dict[str, Any]] = _default_numerai_fallback,
+    requester: Callable[..., tuple[int, Dict[str, Any]]] = http_json_request,
+) -> List[ChannelTelemetry]:
+    """Automatically run lightweight Numerai fallback submission when a channel is BEHIND."""
+    env_map = env if env is not None else os.environ
+    public_id = (env_map.get("NUMERAI_PUBLIC_ID") or "").strip()
+    secret_key = (env_map.get("NUMERAI_SECRET_KEY") or "").strip()
+
+    for ch in channels:
+        if ch.connector != "numerai":
+            continue
+        is_behind = ch.health == "degraded" and ch.details.get("submitted_current_round") is False
+        if not is_behind:
+            continue
+
+        if not enable_fallback:
+            ch.details["self_healing"] = {
+                "attempted": False,
+                "succeeded": False,
+                "status": "disabled",
+            }
+            continue
+
+        if not public_id or not secret_key:
+            missing = []
+            if not public_id:
+                missing.append("NUMERAI_PUBLIC_ID")
+            if not secret_key:
+                missing.append("NUMERAI_SECRET_KEY")
+            ch.details["self_healing"] = {
+                "attempted": False,
+                "succeeded": False,
+                "status": "skipped_missing_secrets",
+                "missing_env": missing,
+            }
+            continue
+
+        model_id = str(ch.details.get("model_id") or DEFAULT_NUMERAI_MODEL_ID)
+        current_round = ch.details.get("current_round")
+        try:
+            res = fallback_fn(
+                model_id=model_id,
+                public_id=public_id,
+                secret_key=secret_key,
+                current_round=current_round,
+                requester=requester,
+            )
+            if not res.get("succeeded"):
+                raise RuntimeError(str(res.get("error") or "Fallback returned succeeded=False"))
+
+            sub_id = str(res.get("submission_id") or "unknown")
+            ch.health = "healthy"
+            ch.error = None
+            ch.errors = [
+                e
+                for e in ch.errors
+                if "behind current round" not in str(e.get("message", "")).lower()
+            ]
+            if current_round is not None:
+                ch.details["latest_submitted_round"] = current_round
+                recent = list(ch.details.get("submitted_rounds_recent") or [])
+                if current_round not in recent:
+                    recent.insert(0, current_round)
+                ch.details["submitted_rounds_recent"] = recent[:5]
+            ch.details["submitted_current_round"] = True
+            ch.details["self_healing"] = {**res, "status": "recovered"}
+
+            short_sub = sub_id[:8]
+            stake_nmr = float(ch.details.get("at_risk_nmr") or 0.0)
+            ch.summary = (
+                f"Round={current_round} | Latest Sub=R{current_round} "
+                f"(SELF-HEALED fallback={short_sub}) | Rows={res.get('n_rows', '?')} | "
+                f"Stake={stake_nmr:.2f} NMR"
+            )
+        except Exception as exc:
+            err_msg = f"{type(exc).__name__}: {exc}"
+            ch.error = f"Self-healing fallback failed: {err_msg}"
+            ch.details["self_healing"] = {
+                "attempted": True,
+                "succeeded": False,
+                "status": "failed",
+                "error": err_msg,
+            }
+            ch.errors.append(
+                make_error_event(
+                    channel_id=ch.channel_id,
+                    channel_name=ch.name,
+                    message=f"Numerai fallback submission failed for R{current_round}: {err_msg}",
+                    severity="error",
+                    source="self_healing",
+                )
+            )
+
+    return channels
 
 
 def run_meta_controller(
@@ -54,6 +164,8 @@ def run_meta_controller(
     dashboard_path: Path = ROOT / "docs" / "data" / "dashboard.json",
     stage3_timeout_sec: float = 25.0,
     stage3_retries: int = 2,
+    enable_numerai_fallback: bool = True,
+    numerai_fallback_fn: Callable[..., Dict[str, Any]] = _default_numerai_fallback,
     github_step_summary: Optional[Path] = None,
     env: Optional[Mapping[str, str]] = None,
     requester: Callable[..., tuple[int, Dict[str, Any]]] = http_json_request,
@@ -93,6 +205,14 @@ def run_meta_controller(
         env=env,
         requester=requester,
         overrides=overrides,
+    )
+
+    channels = attempt_numerai_self_healing(
+        channels,
+        env=env,
+        enable_fallback=enable_numerai_fallback,
+        fallback_fn=numerai_fallback_fn,
+        requester=requester,
     )
 
     evaluation = evaluate_portfolio(
@@ -165,6 +285,11 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--dashboard-out", type=Path, default=ROOT / "docs" / "data" / "dashboard.json")
     parser.add_argument("--stage3-timeout", type=float, default=25.0)
     parser.add_argument("--stage3-retries", type=int, default=2)
+    parser.add_argument(
+        "--disable-numerai-fallback",
+        action="store_true",
+        help="Disable automatic Numerai live fallback submission when BEHIND",
+    )
     return parser.parse_args(argv)
 
 
@@ -183,6 +308,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         dashboard_path=args.dashboard_out,
         stage3_timeout_sec=args.stage3_timeout,
         stage3_retries=args.stage3_retries,
+        enable_numerai_fallback=not args.disable_numerai_fallback,
         github_step_summary=Path(summary_env) if summary_env else None,
     )
     return 0

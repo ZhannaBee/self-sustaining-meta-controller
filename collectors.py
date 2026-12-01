@@ -216,6 +216,8 @@ def collect_stage2_numerai(
     marginal_cost_usd: float = 0.0,
     nmr_usd_price: float = 15.0,
     timeout_sec: float = 15.0,
+    public_id: Optional[str] = None,
+    secret_key: Optional[str] = None,
     requester: Callable[..., tuple[int, Dict[str, Any]]] = http_json_request,
 ) -> ChannelTelemetry:
     """Query Numerai GraphQL API for current round, live submissions, scores, and payouts."""
@@ -360,7 +362,59 @@ def collect_stage2_numerai(
             f"({'ON-TIME' if submitted_current else 'BEHIND'}) | {score_str} | "
             f"Stake={total_at_risk_nmr:.2f} NMR"
         )
+        latest_cloud_upload: Optional[Dict[str, Any]] = None
+        if (public_id or "").strip() and (secret_key or "").strip():
+            pickle_query = """
+            query($modelId: String!) {
+              computePickles(modelId: $modelId) {
+                id
+                filename
+                dataVersion
+                dockerImage
+                diagnosticsStatus
+                triggerStatus
+                validationStatus
+                insertedAt
+                updatedAt
+              }
+            }
+            """
+            try:
+                _, p_resp = requester(
+                    NUMERAI_GRAPHQL_URL,
+                    method="POST",
+                    headers={
+                        "Authorization": f"Token {public_id.strip()}${secret_key.strip()}"
+                    },
+                    payload={
+                        "query": pickle_query,
+                        "variables": {"modelId": model_id},
+                    },
+                    timeout_sec=timeout_sec,
+                )
+                pickles = (p_resp.get("data") or {}).get("computePickles") or []
+                if isinstance(pickles, list) and pickles:
+                    latest_cloud_upload = pickles[0]
+            except Exception:
+                latest_cloud_upload = None
+
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        details_payload: Dict[str, Any] = {
+            "model_id": model_id,
+            "current_round": current_round,
+            "latest_submitted_round": latest_submitted_round,
+            "submitted_rounds_recent": submitted_rounds[:5],
+            "submitted_current_round": submitted_current,
+            "latest_scores": latest_scores,
+            "at_risk_nmr": round(total_at_risk_nmr, 4),
+            "payout_settled_nmr": round(total_settled_nmr, 4),
+            "payout_pending_nmr": round(total_pending_nmr, 4),
+            "payout_settled_usd": settled_usd,
+            "payout_pending_usd": pending_usd,
+        }
+        if latest_cloud_upload is not None:
+            details_payload["latest_cloud_upload"] = latest_cloud_upload
+
         return ChannelTelemetry(
             channel_id=channel_id,
             name=name,
@@ -370,19 +424,7 @@ def collect_stage2_numerai(
             projected_monthly_revenue_usd=round(max(0.0, settled_usd + pending_usd), 4),
             latency_ms=ms,
             summary=summary,
-            details={
-                "model_id": model_id,
-                "current_round": current_round,
-                "latest_submitted_round": latest_submitted_round,
-                "submitted_rounds_recent": submitted_rounds[:5],
-                "submitted_current_round": submitted_current,
-                "latest_scores": latest_scores,
-                "at_risk_nmr": round(total_at_risk_nmr, 4),
-                "payout_settled_nmr": round(total_settled_nmr, 4),
-                "payout_pending_nmr": round(total_pending_nmr, 4),
-                "payout_settled_usd": settled_usd,
-                "payout_pending_usd": pending_usd,
-            },
+            details=details_payload,
             errors=errors_list,
             category=category,
             connector="numerai",
@@ -1062,6 +1104,8 @@ def collect_product(
 
     if connector == "numerai":
         model_env = str(cfg.get("model_id_env") or "NUMERAI_MODEL_ID")
+        pub_env = str(cfg.get("public_id_env") or "NUMERAI_PUBLIC_ID")
+        sec_env = str(cfg.get("secret_key_env") or "NUMERAI_SECRET_KEY")
         model_id = (
             ov.get("numerai_model_id")
             or env_map.get(model_env)
@@ -1077,6 +1121,8 @@ def collect_product(
             marginal_cost_usd=marginal_cost,
             nmr_usd_price=float(cfg.get("nmr_usd_price", 15.0)),
             timeout_sec=float(cfg.get("timeout_sec", 15.0)),
+            public_id=ov.get("numerai_public_id") or env_map.get(pub_env),
+            secret_key=ov.get("numerai_secret_key") or env_map.get(sec_env),
             requester=requester,
         )
 

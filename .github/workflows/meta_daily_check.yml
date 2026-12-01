@@ -8,11 +8,12 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   meta-daily-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -22,10 +23,29 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements-numerai-fallback.txt"
 
-      - name: Run Unified Portfolio Revenue & Error Collector (Zero External Deps)
+      - name: Check if Numerai Self-Healing Fallback Is Needed
+        id: numerai_precheck
         env:
           NUMERAI_MODEL_ID: ${{ vars.NUMERAI_MODEL_ID || '71d8744e-2d6d-4522-9720-9c70d50e9e08' }}
+          NUMERAI_PUBLIC_ID: ${{ secrets.NUMERAI_PUBLIC_ID }}
+          NUMERAI_SECRET_KEY: ${{ secrets.NUMERAI_SECRET_KEY }}
+        run: |
+          python numerai_fallback.py --check-needed
+
+      - name: Install Lightweight Numerai Fallback Dependencies (Only When BEHIND)
+        if: steps.numerai_precheck.outputs.needs_fallback == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements-numerai-fallback.txt
+
+      - name: Run Unified Portfolio Revenue, Self-Healing & Error Collector
+        env:
+          NUMERAI_MODEL_ID: ${{ vars.NUMERAI_MODEL_ID || '71d8744e-2d6d-4522-9720-9c70d50e9e08' }}
+          NUMERAI_PUBLIC_ID: ${{ secrets.NUMERAI_PUBLIC_ID }}
+          NUMERAI_SECRET_KEY: ${{ secrets.NUMERAI_SECRET_KEY }}
           STAGE3_BASE_URL: ${{ vars.STAGE3_BASE_URL || 'https://cleanparse-a2a-api.onrender.com' }}
           STAGE3_ADMIN_SECRET: ${{ secrets.STAGE3_ADMIN_SECRET }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
@@ -35,6 +55,12 @@ jobs:
           FALLBACK_RESERVE_USD: ${{ vars.FALLBACK_RESERVE_USD || '20.0' }}
         run: |
           python controller.py --stage3-timeout 45 --stage3-retries 2
+
+      - name: Auto-Alert Persistent Error/Critical Failures (Deduplicated GitHub Issue)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python issue_alerter.py --dashboard docs/data/dashboard.json
 
       - name: Upload Dashboard, Report & State Artifacts
         uses: actions/upload-artifact@v4

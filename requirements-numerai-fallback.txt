@@ -1,0 +1,5 @@
+# Minimal inference-only dependencies for Numerai v6.0 self-healing fallback
+# (No pandas, scipy, scikit-learn, numerapi, requests, or cloudpickle needed)
+numpy>=1.26.0
+pyarrow>=15.0.0
+lightgbm>=4.5.0
