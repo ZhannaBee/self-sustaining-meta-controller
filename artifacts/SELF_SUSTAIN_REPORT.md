@@ -1,6 +1,6 @@
 # Autonomous Portfolio Revenue & Error Control Report
 
-- **Generated (UTC):** `2026-12-02T13:57:05.119030+00:00`
+- **Generated (UTC):** `2026-12-02T19:48:04.178101+00:00`
 - **Global Circuit Breaker:** **🟢 ACTIVE**
 - **Self-Sustaining Status:** `NO (Accumulating)`
 - **Active Unresolved Errors:** `0`
@@ -20,10 +20,10 @@
 
 | Channel | Category | Health | State | Cumul. Revenue | Latency | Telemetry Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Numerai v6.0 Cloud Model** | `Quant ML` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `201 ms` | Round=1411 \| Latest Sub=R1410 (ON-TIME) \| Pending score resolution \| Stake=0.00 NMR |
-| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `22266 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
-| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0022` | `565 ms` | Users=1 (30d=0) \| Recent Runs: 4 ok / 0 fail (100.0%) \| Rev=$0.0022 |
-| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `289 ms` | Products=2 (Published=2) \| Sales=0 \| Revenue=$0.00 |
+| **Numerai v6.0 Cloud Model** | `Quant ML` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `184 ms` | Round=1411 \| Latest Sub=R1410 (ON-TIME) \| CORR=0.0149 \| Stake=0.00 NMR |
+| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `162 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
+| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0022` | `425 ms` | Users=1 (30d=0) \| Recent Runs: 4 ok / 0 fail (100.0%) \| Rev=$0.0022 |
+| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `477 ms` | Products=2 (Published=2) \| Sales=0 \| Revenue=$0.00 |
 
 ## 4. Recommended Actions
 
