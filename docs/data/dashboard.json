@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-02T01:44:10.634419+00:00",
+  "generated_at_utc": "2026-12-02T08:11:38.334699+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
@@ -30,7 +30,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 305.71,
+      "latency_ms": 244.6,
       "summary": "Round=1410 | Latest Sub=R1410 (ON-TIME) | Pending score resolution | Stake=0.00 NMR",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -74,7 +74,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 16327.69,
+      "latency_ms": 22303.78,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -114,7 +114,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0014,
       "projected_monthly_revenue_usd": 0.0014,
-      "latency_ms": 450.94,
+      "latency_ms": 502.49,
       "summary": "Users=1 (30d=0) | Recent Runs: 3 ok / 0 fail (100.0%) | Rev=$0.0014",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -145,7 +145,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 269.53,
+      "latency_ms": 238.4,
       "summary": "Products=2 (Published=2) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
