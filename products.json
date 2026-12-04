@@ -123,6 +123,56 @@
       }
     },
     {
+      "id": "promptkit_pro",
+      "name": "5호기: PromptKit Pro (Gumroad)",
+      "category": "Browser Extension",
+      "connector": "gumroad",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://9413612092659.gumroad.com/l/promptkit-pro",
+      "description": "PromptKit — /p Prompt Vault & Variables for ChatGPT, Claude & Gemini (Chrome/Edge MV3, ZhannaBee/promptkit-ai-extension). $9 one-time Gumroad license with auto-issued keys; sales & USD revenue read from the Gumroad Products API.",
+      "config": {
+        "token_env": "GUMROAD_ACCESS_TOKEN",
+        "product_id": "u3ZSRnE25aQzQif7pL3JvA==",
+        "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "promptkit_store_listings",
+      "name": "5호기 스토어: Chrome · Edge",
+      "category": "Extension Store",
+      "connector": "store_listing",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://chromewebstore.google.com/detail/oidlgdjckfaaoklgdahoofapplkbkigl",
+      "description": "PromptKit 의 Chrome Web Store / Microsoft Edge Add-ons 등록 정보(확장 ID·CRX ID·상점 ID·공개 URL·심사 상태)를 대시보드에 집계합니다. 수익은 5호기(Gumroad) 채널에서만 계산되어 중복 집계되지 않습니다.",
+      "config": {
+        "status_as_of": "2026-12-04",
+        "notes": "심사 상태는 Chrome 개발자 대시보드·Edge 파트너 센터에서 확인한 값을 선언한 것입니다(파트너 API 자격 증명 없음). 두 스토어 모두 심사 대기 중이라 공개 상세 페이지는 아직 상품 내용을 보여주지 않습니다. 심사가 끝나면 status/status_label 과 status_as_of 를 갱신하세요.",
+        "listings": [
+          {
+            "store": "Chrome Web Store",
+            "status": "pending_review",
+            "status_label": "검토 대기 중",
+            "extension_id": "oidlgdjckfaaoklgdahoofapplkbkigl",
+            "url": "https://chromewebstore.google.com/detail/oidlgdjckfaaoklgdahoofapplkbkigl",
+            "dashboard_url": "https://chrome.google.com/webstore/devconsole/19da4cf0-10df-4986-a2cc-09f4e4fc15c6",
+            "publisher": "CleanParse Lab"
+          },
+          {
+            "store": "Microsoft Edge Add-ons",
+            "status": "in_review",
+            "status_label": "In review",
+            "store_id": "0RDCKGSVV2MP",
+            "crx_id": "kagdnehknojjopmdjpflocoihmhihdpo",
+            "product_id": "cad5d121-d8c3-47fe-af1a-5b7d9aa95427",
+            "url": "https://microsoftedge.microsoft.com/addons/detail/kagdnehknojjopmdjpflocoihmhihdpo",
+            "dashboard_url": "https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview"
+          }
+        ]
+      }
+    },
+    {
       "id": "agensi_skill_listing",
       "name": "Agensi.io: SaaS Pricing Changelog Delta Monitor",
       "category": "Skill Marketplace",

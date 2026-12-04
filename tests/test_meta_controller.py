@@ -304,13 +304,13 @@ def test_connector_4_gumroad_unconfigured_success_and_error() -> None:
 def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path) -> None:
     """Adding one more product solely to products.json collects & exports without code changes."""
     base_cfg = load_products_config(ROOT / "products.json")
-    assert len(base_cfg["products"]) == 7
+    assert len(base_cfg["products"]) == 9
 
-    # Append a brand-new 8th product using the generic http_json connector
+    # Append a brand-new 10th product using the generic http_json connector
     base_cfg["products"].append(
         {
-            "id": "product_5_webhook_saas",
-            "name": "5호기: Webhook Relay SaaS",
+            "id": "product_6_webhook_saas",
+            "name": "6호기: Webhook Relay SaaS",
             "category": "SaaS",
             "connector": "http_json",
             "enabled": True,
@@ -346,7 +346,7 @@ def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path
         requester=mock_router,
     )
 
-    assert len(ev.channels) == 8
+    assert len(ev.channels) == 10
     dash = json.loads(dash_path.read_text(encoding="utf-8"))
     ids = [c["id"] for c in dash["channels"]]
     assert ids == [
@@ -356,12 +356,14 @@ def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path
         "gumroad_template_pack",
         "chattable_pro",
         "chattable_store_listings",
+        "promptkit_pro",
+        "promptkit_store_listings",
         "agensi_skill_listing",
-        "product_5_webhook_saas",
+        "product_6_webhook_saas",
     ]
     assert dash["global"]["total_cumulative_revenue_usd"] == pytest.approx(14.5)
     assert dash["global"]["goal_progress_pct"] == pytest.approx(72.5)
-    assert dash["global"]["unconfigured_channels"] == 3  # Apify + 2 Gumroad channels safely unconfigured
+    assert dash["global"]["unconfigured_channels"] == 4  # Apify + 3 Gumroad channels safely unconfigured
     assert dash["global"]["unresolved_error_count"] == 0
 
     store_ch = next(c for c in dash["channels"] if c["id"] == "chattable_store_listings")
@@ -372,16 +374,28 @@ def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path
     assert listing_ids == ["gfihfoihjnlghgjdbbbgkjamblibgpni", "ekbeabkhlfkgncbcabmcfbgijfmangpe"]
     assert all(l["url"] for l in store_ch["metrics"]["listings"])
 
+    promptkit_store_ch = next(c for c in dash["channels"] if c["id"] == "promptkit_store_listings")
+    assert promptkit_store_ch["connector"] == "store_listing"
+    assert promptkit_store_ch["health"] == "healthy"
+    assert promptkit_store_ch["cumulative_revenue_usd"] == 0.0  # revenue stays on 5호기 Gumroad channel
+    assert promptkit_store_ch["metrics"]["pending_count"] == 2
+    promptkit_listings = {l["store"]: l for l in promptkit_store_ch["metrics"]["listings"]}
+    assert promptkit_listings["Chrome Web Store"]["extension_id"] == "oidlgdjckfaaoklgdahoofapplkbkigl"
+    assert promptkit_listings["Microsoft Edge Add-ons"]["crx_id"] == "kagdnehknojjopmdjpflocoihmhihdpo"
+    assert promptkit_listings["Microsoft Edge Add-ons"]["status_label"] == "In review"
+
 
 def test_gumroad_pinned_product_ids_prevent_double_counting() -> None:
     """Each channel can pin its own Gumroad product IDs so revenue is never summed twice."""
     template_a = "LBxrzuz4YxLpXoczHm3aLA=="
     template_b = "4Eq23DpEga-2tli81C4Wlw=="
     chattable = "-MoFXcJUfSifdVKyY7o8FQ=="
+    promptkit = "u3ZSRnE25aQzQif7pL3JvA=="
     catalog = {
         template_a: {"id": template_a, "name": "AI Competitor Pricing Pack", "sales_count": 2, "sales_usd_cents": 3800, "published": True},
         template_b: {"id": template_b, "name": "Etsy Tracker", "sales_count": 1, "sales_usd_cents": 700, "published": True},
         chattable: {"id": chattable, "name": "ChatTable Pro", "sales_count": 5, "sales_usd_cents": 4500, "published": True},
+        promptkit: {"id": promptkit, "name": "PromptKit Pro", "sales_count": 1, "sales_usd_cents": 900, "published": True},
     }
     requested: list[str] = []
 
@@ -415,9 +429,29 @@ def test_gumroad_pinned_product_ids_prevent_double_counting() -> None:
     assert t_chattable.details["sales_count"] == 5
     assert t_chattable.cumulative_revenue_usd == pytest.approx(45.0)
 
-    # 3호기(2 products) + 4호기(1 product) == every sale counted exactly once.
-    assert t_templates.cumulative_revenue_usd + t_chattable.cumulative_revenue_usd == pytest.approx(90.0)
-    assert len(requested) == 3  # 2 pinned template calls + 1 ChatTable call, no "all products" call
+    t_promptkit = collect_gumroad(
+        access_token="gum_tok",
+        channel_id="promptkit_pro",
+        product_id=promptkit,
+        requester=mock,
+    )
+    assert t_promptkit.health == "healthy"
+    assert t_promptkit.details["scope"] == "product_ids"
+    assert t_promptkit.details["product_ids"] == [promptkit]
+    assert t_promptkit.details["product_count"] == 1
+    assert t_promptkit.details["sales_count"] == 1
+    assert t_promptkit.cumulative_revenue_usd == pytest.approx(9.0)
+
+    # 3호기(2 products) + 4호기(1 product) + 5호기(1 product) == every sale counted exactly once.
+    portfolio_total = (
+        t_templates.cumulative_revenue_usd
+        + t_chattable.cumulative_revenue_usd
+        + t_promptkit.cumulative_revenue_usd
+    )
+    assert portfolio_total == pytest.approx(sum(p["sales_usd_cents"] for p in catalog.values()) / 100.0)
+    assert portfolio_total == pytest.approx(99.0)
+    assert len(requested) == 4  # 2 pinned template calls + 1 ChatTable + 1 PromptKit call, no "all products" call
+    assert len(requested) == len(set(requested))  # no product is queried by two channels
 
 
 def test_gumroad_partial_product_failure_degrades_without_failing_channel() -> None:
@@ -511,12 +545,46 @@ def test_products_json_declares_chattable_pro_and_store_links() -> None:
     assert edge["product_id"] == "2c5d5a2f-ae84-4542-842a-5b80e99084dc"
     assert edge["dashboard_url"] == "https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview"
 
-    # Every Gumroad line is pinned, so the three Gumroad products are counted exactly once.
+    # Every Gumroad line is pinned, so the four Gumroad products are counted exactly once.
     pinned = [
         by_id["chattable_pro"]["config"]["product_id"],
+        by_id["promptkit_pro"]["config"]["product_id"],
         *by_id["gumroad_template_pack"]["config"]["product_ids"],
     ]
-    assert len(set(pinned)) == 3
+    assert len(set(pinned)) == 4
+
+
+def test_products_json_declares_promptkit_pro_and_store_links() -> None:
+    cfg = load_products_config(ROOT / "products.json")
+    by_id = {p["id"]: p for p in cfg["products"]}
+
+    promptkit = by_id["promptkit_pro"]
+    assert promptkit["connector"] == "gumroad"
+    assert promptkit["enabled"] is True
+    assert promptkit["config"]["token_env"] == "GUMROAD_ACCESS_TOKEN"
+    # Single pinned product: the channel can never aggregate the whole Gumroad account.
+    assert promptkit["config"]["product_id"] == "u3ZSRnE25aQzQif7pL3JvA=="
+    assert "product_ids" not in promptkit["config"]
+    assert promptkit["url"] == "https://9413612092659.gumroad.com/l/promptkit-pro"
+
+    stores = by_id["promptkit_store_listings"]["config"]["listings"]
+    chrome = next(l for l in stores if l["store"] == "Chrome Web Store")
+    edge = next(l for l in stores if l["store"] == "Microsoft Edge Add-ons")
+    assert chrome["extension_id"] == "oidlgdjckfaaoklgdahoofapplkbkigl"
+    assert chrome["status"] == "pending_review"
+    assert chrome["status_label"] == "검토 대기 중"
+    assert chrome["url"] == "https://chromewebstore.google.com/detail/oidlgdjckfaaoklgdahoofapplkbkigl"
+    assert edge["crx_id"] == "kagdnehknojjopmdjpflocoihmhihdpo"
+    assert edge["store_id"] == "0RDCKGSVV2MP"
+    assert edge["product_id"] == "cad5d121-d8c3-47fe-af1a-5b7d9aa95427"
+    assert edge["status"] == "in_review"
+    assert edge["status_label"] == "In review"
+    assert edge["url"] == "https://microsoftedge.microsoft.com/addons/detail/kagdnehknojjopmdjpflocoihmhihdpo"
+    assert by_id["promptkit_store_listings"]["config"]["status_as_of"] == "2026-12-04"
+
+    # The 5호기 store channel only declares listings: it holds no revenue field at all.
+    assert "product_id" not in by_id["promptkit_store_listings"]["config"]
+    assert by_id["promptkit_store_listings"]["connector"] == "store_listing"
 
 
 def test_dashboard_json_schema_90day_history_and_error_resolution(tmp_path: Path) -> None:
