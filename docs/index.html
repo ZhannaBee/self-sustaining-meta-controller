@@ -393,6 +393,21 @@
       gap: 6px;
     }
 
+    .prod-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-family: var(--mono);
+    }
+
+    .prod-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .prod-links a:hover { text-decoration: underline; }
+
     .chip {
       font-size: 0.74rem;
       font-family: var(--mono);
@@ -855,6 +870,11 @@
       } else if (ch.connector === "gumroad") {
         if (m.sales_count != null) chips.push(["Sales", m.sales_count]);
         if (m.published_count != null) chips.push(["Published", m.published_count]);
+      } else if (ch.connector === "store_listing") {
+        (m.listings || []).forEach((l) => {
+          chips.push([l.store || "Store", l.status_label || l.status || "unknown"]);
+        });
+        if (m.status_as_of) chips.push(["As of", m.status_as_of]);
       } else {
         chips.push(["Connector", ch.connector || "custom"]);
       }
@@ -916,6 +936,18 @@
         const titleHtml = ch.url
           ? `<a class="prod-name" href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ch.name)} ↗</a>`
           : `<span class="prod-name">${escapeHtml(ch.name)}</span>`;
+        const storeLinksHtml =
+          ch.connector === "store_listing"
+            ? `<div class="prod-links">${(((ch.metrics || {}).listings) || [])
+                .filter((l) => l && l.url)
+                .map(
+                  (l) =>
+                    `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+                      l.store || "Listing"
+                    )} ↗</a>`
+                )
+                .join("")}</div>`
+            : "";
         return `
           <article class="product-card">
             <div class="prod-top">
@@ -930,6 +962,7 @@
               <div class="prod-lat">${Number(ch.latency_ms || 0).toFixed(0)} ms</div>
             </div>
             ${chipsHtml ? `<div class="metric-chips">${chipsHtml}</div>` : ""}
+            ${storeLinksHtml}
             <div class="prod-summary">${escapeHtml(ch.summary)}</div>
             <div class="prod-footer">
               <span>State: <strong>${escapeHtml(ch.state)}</strong></span>

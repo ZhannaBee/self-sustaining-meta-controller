@@ -4,13 +4,14 @@ Plugin-driven observability, ROI control plane, and **Self-Healing** automation 
 
 ## Architecture
 
-- **`products.json`** — Declarative plugin registry. Add a new product entry without touching Python or frontend code.
+- **`products.json`** — Declarative plugin registry. Add a new product entry without touching Python or frontend code. Current channels: Numerai v6.0, 1호기 CleanParse, 2호기 Apify Actor, 3호기 Gumroad 템플릿 팩, 4호기 ChatTable Pro (Gumroad), 4호기 스토어 등록정보 (Chrome Web Store · Edge Add-ons), Agensi.io 스킬.
 - **`collectors.py`** — Pure stdlib (`urllib.request`) channel connectors with safe `unconfigured` fallback when optional API keys are not set:
   1. `numerai` — Numerai v6.0 GraphQL live round submission, cloud `.pkl` diagnostics (`computePickles` when authenticated), scores, and NMR payouts
   2. `cleanparse_api` — 1호기 CleanParse A2A Micro-API (`/health` cold-start retry + `/v1/admin/revenue`)
   3. `apify_actor` — 2호기 Apify SaaS Monitor (`APIFY_TOKEN`, `APIFY_ACTOR_ID` → recent run success/fail error logs, users, PPE revenue)
-  4. `gumroad` — 3호기 Gumroad 템플릿 팩 (`GUMROAD_ACCESS_TOKEN` → sales count & cumulative USD)
-  5. `http_json` — Generic declarative JSON endpoint connector for zero-code onboarding of future products
+  4. `gumroad` — Gumroad v2 Products API (`GUMROAD_ACCESS_TOKEN` → sales count & cumulative USD). Scope is `product_ids` (pinned subset, used by 3호기) or `product_id` (single product, used by 4호기 ChatTable Pro); with neither, every product of the account is aggregated. Pinning every Gumroad product to exactly one channel keeps portfolio revenue free of double counting, and a failed product among several degrades only that channel (`warning`) while the rest still reports.
+  5. `store_listing` — Declarative Chrome Web Store / Edge Add-ons / marketplace listing metadata (extension ID, CRX ID, store ID, product ID, public URL, review status). Review status lives only in the partner dashboards, which this controller has no credentials for, so `config.status_as_of` records when the status was read and the entry is updated by hand when review finishes. This channel never carries revenue, so it cannot double count the product's Gumroad sales.
+  6. `http_json` — Generic declarative JSON endpoint connector for zero-code onboarding of future products
 - **`numerai_fallback.py` + `models/lgbm_v6_baseline.txt.xz`** — **Self-Healing Numerai Fallback Submitter**:
   - Whenever the 6-hour check detects Numerai is `BEHIND` and `NUMERAI_PUBLIC_ID` + `NUMERAI_SECRET_KEY` secrets are present, GitHub Actions conditionally installs only `numpy`, `pyarrow`, and `lightgbm` (no `pandas`/`scipy`/`numerapi`/`cloudpickle`), downloads `v6.0/live.parquet`, runs the LZMA-compressed (~828 KB) Python-version-independent LightGBM model with 50% OLS feature neutralization, validates `(0, 1)` bounds, and immediately submits predictions via Numerai GraphQL + presigned S3 PUT.
 - **`issue_alerter.py`** — **Deduplicated Persistent-Failure Email Notifier**:
@@ -28,7 +29,18 @@ Plugin-driven observability, ROI control plane, and **Self-Healing** automation 
 | `STAGE3_ADMIN_SECRET` | Secret | 1호기 CleanParse `/v1/admin/revenue` |
 | `APIFY_TOKEN` | Secret | 2호기 Apify API v2 |
 | `APIFY_ACTOR_ID` | Variable or Secret | 2호기 Apify Actor ID |
-| `GUMROAD_ACCESS_TOKEN` | Secret | 3호기 Gumroad API v2 (`view_sales` scope) |
+| `GUMROAD_ACCESS_TOKEN` | Secret | 3호기 Gumroad 템플릿 팩 + 4호기 ChatTable Pro (Gumroad API v2, `view_sales` scope) |
+
+## 4호기 ChatTable Pro (`ZhannaBee/chattable-ai-exporter`)
+
+| 항목 | 값 |
+| :--- | :--- |
+| Gumroad ($9 일시불) | `https://9413612092659.gumroad.com/l/chattable-pro` · Product ID `-MoFXcJUfSifdVKyY7o8FQ==` |
+| Chrome Web Store | 확장 ID `gfihfoihjnlghgjdbbbgkjamblibgpni` · `https://chromewebstore.google.com/detail/gfihfoihjnlghgjdbbbgkjamblibgpni` · 2026-12-04 기준 검토 대기 중 |
+| Microsoft Edge Add-ons | Store ID `0RDCKFKPRS7P` · CRX ID `ekbeabkhlfkgncbcabmcfbgijfmangpe` · Product ID `2c5d5a2f-ae84-4542-842a-5b80e99084dc` · 2026-12-03 기준 In review |
+| 게시자 | Chrome Web Store 제공자 표시 이름 `CleanParse Lab` (게시자 ID `19da4cf0-10df-4986-a2cc-09f4e4fc15c6`) |
+
+심사가 끝나면 `products.json` 의 `chattable_store_listings.config.listings[].status` / `status_label` 과 `status_as_of` 만 갱신하면 대시보드 카드·요약이 바뀝니다.
 
 ## Local Usage & Testing
 

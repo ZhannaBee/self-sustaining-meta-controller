@@ -6,6 +6,9 @@ Built-in connectors (all pure Python stdlib urllib):
   - cleanparse_api : Render /health + /v1/admin/revenue (STAGE3_ADMIN_SECRET)
   - apify_actor    : Apify v2 Actor stats, recent run success/fail logs, users & PPE revenue
   - gumroad        : Gumroad v2 Products API sales count & cumulative USD revenue
+                     (all products, or a pinned `product_id` / `product_ids` subset)
+  - store_listing  : Declarative Chrome Web Store / Edge Add-ons / marketplace listing
+                     identifiers, public URLs and review status (no double-counted revenue)
   - http_json      : Generic declarative JSON endpoint connector for zero-code new products
 
 Missing optional API tokens/secrets fall back safely to health="unconfigured"
@@ -839,10 +842,17 @@ def collect_gumroad(
     url: Optional[str] = "https://app.gumroad.com/products",
     marginal_cost_usd: float = 0.0,
     product_id: Optional[str] = None,
+    product_ids: Optional[List[str]] = None,
     timeout_sec: float = 15.0,
     requester: Callable[..., tuple[int, Dict[str, Any]]] = http_json_request,
 ) -> ChannelTelemetry:
-    """Query Gumroad v2 Products API for total sales count and cumulative USD revenue."""
+    """Query Gumroad v2 Products API for total sales count and cumulative USD revenue.
+
+    Scope:
+      - `product_ids` / `product_id` given: only those products are queried and summed, so
+        several channels can share one Gumroad account without double-counting revenue.
+      - neither given: every product of the account is aggregated (legacy behaviour).
+    """
     t0 = time.perf_counter()
     token = (access_token or "").strip()
 
@@ -863,23 +873,43 @@ def collect_gumroad(
             url=url,
         )
 
-    endpoint = (
-        f"{GUMROAD_API_BASE_URL}/products/{urllib.parse.quote(product_id.strip(), safe='')}"
-        if product_id and product_id.strip()
-        else f"{GUMROAD_API_BASE_URL}/products"
+    requested_ids: List[str] = [
+        str(pid).strip() for pid in (product_ids or []) if str(pid).strip()
+    ]
+    if not requested_ids and product_id and str(product_id).strip():
+        requested_ids = [str(product_id).strip()]
+    scope = "product_ids" if requested_ids else "all_products"
+    endpoints = (
+        [
+            f"{GUMROAD_API_BASE_URL}/products/{urllib.parse.quote(pid, safe='')}"
+            for pid in requested_ids
+        ]
+        if requested_ids
+        else [f"{GUMROAD_API_BASE_URL}/products"]
     )
     headers = {"Authorization": f"Bearer {token}"}
 
     try:
-        status_code, body = requester(endpoint, method="GET", headers=headers, timeout_sec=timeout_sec)
-        if status_code != 200 or not body.get("success", False):
-            err_detail = body.get("message") or f"HTTP {status_code}"
-            raise RuntimeError(f"Gumroad API unsuccessful response: {err_detail}")
+        products_list: List[Dict[str, Any]] = []
+        endpoint_failures: List[tuple] = []
+        for endpoint in endpoints:
+            try:
+                status_code, body = requester(
+                    endpoint, method="GET", headers=headers, timeout_sec=timeout_sec
+                )
+                if status_code != 200 or not body.get("success", False):
+                    err_detail = body.get("message") or f"HTTP {status_code}"
+                    raise RuntimeError(f"Gumroad API unsuccessful response: {err_detail}")
+                chunk = body.get("products")
+                if chunk is None and isinstance(body.get("product"), dict):
+                    chunk = [body["product"]]
+                products_list.extend(chunk or [])
+            except Exception as endpoint_exc:  # isolate one product from the others
+                endpoint_failures.append((endpoint, endpoint_exc))
 
-        products_list = body.get("products")
-        if products_list is None and isinstance(body.get("product"), dict):
-            products_list = [body["product"]]
-        products_list = products_list or []
+        if endpoint_failures and len(endpoint_failures) == len(endpoints):
+            # Every scoped product failed: surface the original error (HTTP code preserved).
+            raise endpoint_failures[0][1]
 
         total_sales_count = 0
         total_revenue_cents = 0
@@ -908,27 +938,55 @@ def collect_gumroad(
 
         total_revenue_usd = round(total_revenue_cents / 100.0, 2)
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        scope_prefix = f"[{len(requested_ids)} pinned product(s)] " if requested_ids else ""
         summary = (
-            f"Products={len(product_summaries)} (Published={published_count}) | "
+            f"{scope_prefix}Products={len(product_summaries)} (Published={published_count}) | "
             f"Sales={total_sales_count} | Revenue=${total_revenue_usd:.2f}"
         )
+        partial_errors: List[Dict[str, Any]] = []
+        for endpoint, endpoint_exc in endpoint_failures:
+            partial_errors.append(
+                make_error_event(
+                    channel_id=channel_id,
+                    channel_name=name,
+                    message=(
+                        f"Gumroad product fetch failed for {endpoint}: "
+                        f"{type(endpoint_exc).__name__}: {endpoint_exc}"
+                    ),
+                    severity="warning",
+                    source="http" if _extract_http_code(endpoint_exc) else "exception",
+                    status_code=_extract_http_code(endpoint_exc),
+                )
+            )
+        if endpoint_failures:
+            summary += f" | PartialErrors={len(endpoint_failures)}"
+        details: Dict[str, Any] = {
+            "configured": True,
+            "scope": scope,
+            "product_count": len(product_summaries),
+            "published_count": published_count,
+            "sales_count": total_sales_count,
+            "revenue_usd": total_revenue_usd,
+            "products": product_summaries[:10],
+        }
+        if requested_ids:
+            details["product_ids"] = requested_ids
+        if endpoint_failures:
+            details["failed_products"] = [
+                {"endpoint": endpoint, "error": f"{type(exc).__name__}: {exc}"}
+                for endpoint, exc in endpoint_failures
+            ]
         return ChannelTelemetry(
             channel_id=channel_id,
             name=name,
-            health="healthy",
+            health="degraded" if endpoint_failures else "healthy",
             marginal_cost_usd=marginal_cost_usd,
             cumulative_revenue_usd=total_revenue_usd,
             projected_monthly_revenue_usd=total_revenue_usd,
             latency_ms=ms,
             summary=summary,
-            details={
-                "configured": True,
-                "product_count": len(product_summaries),
-                "published_count": published_count,
-                "sales_count": total_sales_count,
-                "revenue_usd": total_revenue_usd,
-                "products": product_summaries[:10],
-            },
+            details=details,
+            errors=partial_errors,
             category=category,
             connector="gumroad",
             url=url,
@@ -1072,6 +1130,113 @@ def collect_generic_http_json(
 
 
 # ---------------------------------------------------------------------------
+# Store / Marketplace Listing Connector (declarative, no partner credentials)
+# ---------------------------------------------------------------------------
+STORE_LISTING_PUBLISHED_STATUSES = {"published", "live", "approved", "public"}
+STORE_LISTING_PENDING_STATUSES = {
+    "pending_review",
+    "in_review",
+    "reviewing",
+    "submitted",
+    "staged",
+    "pending",
+    "draft",
+}
+
+
+def collect_store_listing(
+    *,
+    channel_id: str,
+    name: str,
+    category: str = "Extension Store",
+    url: Optional[str] = None,
+    marginal_cost_usd: float = 0.0,
+    listings: Optional[List[Dict[str, Any]]] = None,
+    status_as_of: Optional[str] = None,
+    notes: Optional[str] = None,
+) -> ChannelTelemetry:
+    """Aggregate store/marketplace listing identifiers, public links and review status.
+
+    Chrome Web Store and Microsoft Edge Add-ons review status is visible only in the partner
+    dashboards, which need operator credentials this controller does not hold, so the status is
+    declared in products.json (`status_as_of` records when it was read) and surfaced together
+    with the public listing URLs. Revenue for the same listing is collected by the product's own
+    connector (e.g. `gumroad`) so it is never counted twice here.
+    """
+    t0 = time.perf_counter()
+    items: List[Dict[str, Any]] = []
+    for raw in listings or []:
+        if not isinstance(raw, dict):
+            continue
+        status = str(raw.get("status") or "unknown").strip().lower()
+        items.append(
+            {
+                "store": raw.get("store"),
+                "status": status,
+                "status_label": raw.get("status_label") or status,
+                "url": raw.get("url"),
+                "dashboard_url": raw.get("dashboard_url"),
+                "store_id": raw.get("store_id"),
+                "extension_id": raw.get("extension_id"),
+                "crx_id": raw.get("crx_id"),
+                "product_id": raw.get("product_id"),
+                "published": status in STORE_LISTING_PUBLISHED_STATUSES,
+                "pending": status in STORE_LISTING_PENDING_STATUSES,
+            }
+        )
+
+    ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    if not items:
+        return ChannelTelemetry(
+            channel_id=channel_id,
+            name=name,
+            health="unconfigured",
+            marginal_cost_usd=marginal_cost_usd,
+            cumulative_revenue_usd=0.0,
+            projected_monthly_revenue_usd=0.0,
+            latency_ms=ms,
+            summary="Unconfigured: no store listings declared in products.json (config.listings)",
+            details={"configured": False, "missing_env": [], "missing_config": ["listings"]},
+            category=category,
+            connector="store_listing",
+            url=url,
+        )
+
+    published_count = sum(1 for item in items if item["published"])
+    pending_count = sum(1 for item in items if item["pending"])
+    summary = " | ".join(
+        f"{item['store']}: {item['status_label']}" for item in items
+    )
+    summary += f" | Live={published_count}/{len(items)} (Pending={pending_count})"
+    if status_as_of:
+        summary += f" | as of {status_as_of}"
+
+    return ChannelTelemetry(
+        channel_id=channel_id,
+        name=name,
+        health="healthy",
+        marginal_cost_usd=marginal_cost_usd,
+        cumulative_revenue_usd=0.0,
+        projected_monthly_revenue_usd=0.0,
+        latency_ms=ms,
+        summary=summary,
+        details={
+            "configured": True,
+            "source": "declared_partner_dashboard",
+            "status_as_of": status_as_of,
+            "listing_count": len(items),
+            "published_count": published_count,
+            "pending_count": pending_count,
+            "listings": items,
+            "notes": notes,
+        },
+        category=category,
+        connector="store_listing",
+        url=url,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Plugin Loader & Dispatcher (products.json -> ChannelTelemetry[])
 # ---------------------------------------------------------------------------
 def load_products_config(products_path: Path) -> Dict[str, Any]:
@@ -1183,8 +1348,21 @@ def collect_product(
             url=url,
             marginal_cost_usd=marginal_cost,
             product_id=cfg.get("product_id"),
+            product_ids=cfg.get("product_ids"),
             timeout_sec=float(cfg.get("timeout_sec", 15.0)),
             requester=requester,
+        )
+
+    if connector == "store_listing":
+        return collect_store_listing(
+            channel_id=pid,
+            name=name,
+            category=category,
+            url=url,
+            marginal_cost_usd=marginal_cost,
+            listings=cfg.get("listings", []),
+            status_as_of=cfg.get("status_as_of"),
+            notes=cfg.get("notes"),
         )
 
     if connector == "http_json":

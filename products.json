@@ -62,10 +62,87 @@
       "enabled": true,
       "marginal_cost_usd": 0.0,
       "url": "https://app.gumroad.com/products",
-      "description": "Developer automation & AI workflow template packs sold via Gumroad.",
+      "description": "Developer automation & AI workflow template packs sold via Gumroad ($19 n8n/Make pack, $7 Etsy tracker).",
       "config": {
         "token_env": "GUMROAD_ACCESS_TOKEN",
+        "product_ids": [
+          "LBxrzuz4YxLpXoczHm3aLA==",
+          "4Eq23DpEga-2tli81C4Wlw=="
+        ],
         "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "chattable_pro",
+      "name": "4호기: ChatTable Pro (Gumroad)",
+      "category": "Browser Extension",
+      "connector": "gumroad",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://9413612092659.gumroad.com/l/chattable-pro",
+      "description": "ChatTable — AI Chat to Excel & Markdown Exporter (Chrome/Edge MV3, ZhannaBee/chattable-ai-exporter). $9 one-time Gumroad license with auto-issued keys; sales & USD revenue read from the Gumroad Products API.",
+      "config": {
+        "token_env": "GUMROAD_ACCESS_TOKEN",
+        "product_id": "-MoFXcJUfSifdVKyY7o8FQ==",
+        "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "chattable_store_listings",
+      "name": "4호기 스토어: Chrome · Edge",
+      "category": "Extension Store",
+      "connector": "store_listing",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://chromewebstore.google.com/detail/gfihfoihjnlghgjdbbbgkjamblibgpni",
+      "description": "ChatTable Pro 의 Chrome Web Store / Microsoft Edge Add-ons 등록 정보(확장 ID·CRX ID·상점 ID·공개 URL·심사 상태)를 대시보드에 집계합니다. 수익은 4호기(Gumroad) 채널에서만 계산되어 중복 집계되지 않습니다.",
+      "config": {
+        "status_as_of": "2026-12-04",
+        "notes": "심사 상태는 Chrome 개발자 대시보드·Edge 파트너 센터에서 확인한 값을 선언한 것입니다(파트너 API 자격 증명 없음). 심사가 끝나면 status/status_label 과 status_as_of 를 갱신하세요.",
+        "listings": [
+          {
+            "store": "Chrome Web Store",
+            "status": "pending_review",
+            "status_label": "검토 대기 중",
+            "extension_id": "gfihfoihjnlghgjdbbbgkjamblibgpni",
+            "url": "https://chromewebstore.google.com/detail/gfihfoihjnlghgjdbbbgkjamblibgpni",
+            "dashboard_url": "https://chrome.google.com/webstore/devconsole/19da4cf0-10df-4986-a2cc-09f4e4fc15c6",
+            "publisher": "CleanParse Lab"
+          },
+          {
+            "store": "Microsoft Edge Add-ons",
+            "status": "in_review",
+            "status_label": "In review",
+            "store_id": "0RDCKFKPRS7P",
+            "crx_id": "ekbeabkhlfkgncbcabmcfbgijfmangpe",
+            "product_id": "2c5d5a2f-ae84-4542-842a-5b80e99084dc",
+            "url": "https://microsoftedge.microsoft.com/addons/detail/ekbeabkhlfkgncbcabmcfbgijfmangpe",
+            "dashboard_url": "https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview"
+          }
+        ]
+      }
+    },
+    {
+      "id": "agensi_skill_listing",
+      "name": "Agensi.io: SaaS Pricing Changelog Delta Monitor",
+      "category": "Skill Marketplace",
+      "connector": "store_listing",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://www.agensi.io/skills/saas-pricing-changelog-delta-monitor",
+      "description": "Agensi.io 에 라이브된 $7 스킬(수수료 30% 제외 70% 지급, Zoneless Solana USDC 지갑 정산). Agensi 판매 API 가 없어 등록 상태와 링크만 집계합니다.",
+      "config": {
+        "status_as_of": "2026-12-03",
+        "notes": "2026-12-03 19:00 라이브 공개. 매출은 Zoneless 지갑 USDC 로 정산되며 이 컨트롤러에서 자동 조회하지 않습니다.",
+        "listings": [
+          {
+            "store": "Agensi.io",
+            "status": "published",
+            "status_label": "Live",
+            "url": "https://www.agensi.io/skills/saas-pricing-changelog-delta-monitor",
+            "dashboard_url": "https://www.agensi.io/users/cleanparse-lab"
+          }
+        ]
       }
     }
   ]

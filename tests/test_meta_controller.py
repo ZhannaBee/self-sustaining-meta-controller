@@ -2,10 +2,10 @@
 
 Covers:
   - Global & per-channel circuit breaker transitions (including unconfigured)
-  - All 4 built-in connectors: Numerai, CleanParse API, Apify Actor, Gumroad
+  - All built-in connectors: Numerai, CleanParse API, Apify Actor, Gumroad, store_listing
   - Unconfigured safe fallback (no false-alarm errors when API keys are omitted)
   - Error collection & resolution lifecycle (HTTP, exceptions, failed Apify runs)
-  - Zero-code plugin extensibility via products.json (adding a 5th product)
+  - Zero-code plugin extensibility via products.json (adding an 8th product)
   - Dashboard JSON schema, 90-day daily revenue history cap, docs/index.html, and 6h workflow YAML
 """
 
@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import sys
 import urllib.error
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict
 
@@ -32,6 +33,7 @@ from collectors import (
     collect_stage1,
     collect_stage2_numerai,
     collect_stage3_micro_api,
+    collect_store_listing,
     load_products_config,
 )
 from controller import run_meta_controller
@@ -300,15 +302,15 @@ def test_connector_4_gumroad_unconfigured_success_and_error() -> None:
 
 
 def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path) -> None:
-    """Adding a 5th product solely to products.json collects & exports without code changes."""
+    """Adding one more product solely to products.json collects & exports without code changes."""
     base_cfg = load_products_config(ROOT / "products.json")
-    assert len(base_cfg["products"]) == 4
+    assert len(base_cfg["products"]) == 7
 
-    # Append a brand-new 5th product using the generic http_json connector
+    # Append a brand-new 8th product using the generic http_json connector
     base_cfg["products"].append(
         {
             "id": "product_5_webhook_saas",
-            "name": "4호기: Webhook Relay SaaS",
+            "name": "5호기: Webhook Relay SaaS",
             "category": "SaaS",
             "connector": "http_json",
             "enabled": True,
@@ -344,7 +346,7 @@ def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path
         requester=mock_router,
     )
 
-    assert len(ev.channels) == 5
+    assert len(ev.channels) == 8
     dash = json.loads(dash_path.read_text(encoding="utf-8"))
     ids = [c["id"] for c in dash["channels"]]
     assert ids == [
@@ -352,12 +354,169 @@ def test_plugin_extensibility_adding_5th_product_in_products_json(tmp_path: Path
         "cleanparse_api",
         "apify_saas_monitor",
         "gumroad_template_pack",
+        "chattable_pro",
+        "chattable_store_listings",
+        "agensi_skill_listing",
         "product_5_webhook_saas",
     ]
     assert dash["global"]["total_cumulative_revenue_usd"] == pytest.approx(14.5)
     assert dash["global"]["goal_progress_pct"] == pytest.approx(72.5)
-    assert dash["global"]["unconfigured_channels"] == 2  # Apify + Gumroad safely unconfigured
+    assert dash["global"]["unconfigured_channels"] == 3  # Apify + 2 Gumroad channels safely unconfigured
     assert dash["global"]["unresolved_error_count"] == 0
+
+    store_ch = next(c for c in dash["channels"] if c["id"] == "chattable_store_listings")
+    assert store_ch["connector"] == "store_listing"
+    assert store_ch["metrics"]["published_count"] == 0
+    assert store_ch["metrics"]["pending_count"] == 2
+    listing_ids = [l.get("extension_id") or l.get("crx_id") for l in store_ch["metrics"]["listings"]]
+    assert listing_ids == ["gfihfoihjnlghgjdbbbgkjamblibgpni", "ekbeabkhlfkgncbcabmcfbgijfmangpe"]
+    assert all(l["url"] for l in store_ch["metrics"]["listings"])
+
+
+def test_gumroad_pinned_product_ids_prevent_double_counting() -> None:
+    """Each channel can pin its own Gumroad product IDs so revenue is never summed twice."""
+    template_a = "LBxrzuz4YxLpXoczHm3aLA=="
+    template_b = "4Eq23DpEga-2tli81C4Wlw=="
+    chattable = "-MoFXcJUfSifdVKyY7o8FQ=="
+    catalog = {
+        template_a: {"id": template_a, "name": "AI Competitor Pricing Pack", "sales_count": 2, "sales_usd_cents": 3800, "published": True},
+        template_b: {"id": template_b, "name": "Etsy Tracker", "sales_count": 1, "sales_usd_cents": 700, "published": True},
+        chattable: {"id": chattable, "name": "ChatTable Pro", "sales_count": 5, "sales_usd_cents": 4500, "published": True},
+    }
+    requested: list[str] = []
+
+    def mock(url: str, **kwargs):
+        requested.append(url)
+        for pid, product in catalog.items():
+            if url.endswith(urllib.parse.quote(pid, safe="")):
+                assert kwargs["headers"]["Authorization"] == "Bearer gum_tok"
+                return 200, {"success": True, "product": product}
+        raise AssertionError(f"Unexpected Gumroad URL: {url}")
+
+    t_templates = collect_gumroad(
+        access_token="gum_tok",
+        channel_id="gumroad_template_pack",
+        product_ids=[template_a, template_b],
+        requester=mock,
+    )
+    assert t_templates.health == "healthy"
+    assert t_templates.details["scope"] == "product_ids"
+    assert t_templates.details["sales_count"] == 3
+    assert t_templates.cumulative_revenue_usd == pytest.approx(45.0)
+
+    t_chattable = collect_gumroad(
+        access_token="gum_tok",
+        channel_id="chattable_pro",
+        product_id=chattable,
+        requester=mock,
+    )
+    assert t_chattable.health == "healthy"
+    assert t_chattable.details["product_count"] == 1
+    assert t_chattable.details["sales_count"] == 5
+    assert t_chattable.cumulative_revenue_usd == pytest.approx(45.0)
+
+    # 3호기(2 products) + 4호기(1 product) == every sale counted exactly once.
+    assert t_templates.cumulative_revenue_usd + t_chattable.cumulative_revenue_usd == pytest.approx(90.0)
+    assert len(requested) == 3  # 2 pinned template calls + 1 ChatTable call, no "all products" call
+
+
+def test_gumroad_partial_product_failure_degrades_without_failing_channel() -> None:
+    template_a = "LBxrzuz4YxLpXoczHm3aLA=="
+    template_b = "4Eq23DpEga-2tli81C4Wlw=="
+
+    def mock(url: str, **kwargs):
+        if url.endswith(urllib.parse.quote(template_a, safe="")):
+            return 200, {"success": True, "product": {"id": template_a, "sales_count": 2, "sales_usd_cents": 3800, "published": True}}
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+    t = collect_gumroad(access_token="gum_tok", product_ids=[template_a, template_b], requester=mock)
+    assert t.health == "degraded"
+    assert t.cumulative_revenue_usd == pytest.approx(38.0)
+    assert len(t.errors) == 1
+    assert t.errors[0]["severity"] == "warning"
+    assert t.errors[0]["status_code"] == 404
+    assert t.details["failed_products"]
+
+    # Both products failing keeps the old hard-failure behaviour (channel down).
+    def mock_all_fail(url: str, **kwargs):
+        raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+
+    t_down = collect_gumroad(access_token="bad", product_ids=[template_a, template_b], requester=mock_all_fail)
+    assert t_down.health == "down"
+    assert t_down.errors[0]["status_code"] == 401
+
+
+def test_connector_store_listing_declared_status_and_links() -> None:
+    t = collect_store_listing(
+        channel_id="chattable_store_listings",
+        name="4호기 스토어: Chrome · Edge",
+        listings=[
+            {
+                "store": "Chrome Web Store",
+                "status": "pending_review",
+                "status_label": "검토 대기 중",
+                "extension_id": "gfihfoihjnlghgjdbbbgkjamblibgpni",
+                "url": "https://chromewebstore.google.com/detail/gfihfoihjnlghgjdbbbgkjamblibgpni",
+                "dashboard_url": "https://chrome.google.com/webstore/devconsole/abc",
+            },
+            {
+                "store": "Microsoft Edge Add-ons",
+                "status": "in_review",
+                "status_label": "In review",
+                "store_id": "0RDCKFKPRS7P",
+                "crx_id": "ekbeabkhlfkgncbcabmcfbgijfmangpe",
+                "url": "https://microsoftedge.microsoft.com/addons/detail/ekbeabkhlfkgncbcabmcfbgijfmangpe",
+            },
+        ],
+        status_as_of="2026-12-04",
+    )
+    assert t.health == "healthy"
+    assert t.cumulative_revenue_usd == 0.0  # revenue never counted here
+    assert t.details["source"] == "declared_partner_dashboard"
+    assert t.details["listing_count"] == 2
+    assert t.details["published_count"] == 0
+    assert t.details["pending_count"] == 2
+    assert "검토 대기 중" in t.summary and "In review" in t.summary
+    assert [l["store_id"] for l in t.details["listings"] if l.get("store_id")] == ["0RDCKFKPRS7P"]
+
+    published = collect_store_listing(
+        channel_id="agensi_skill_listing",
+        name="Agensi.io skill",
+        listings=[{"store": "Agensi.io", "status": "published", "status_label": "Live", "url": "https://www.agensi.io/skills/x"}],
+    )
+    assert published.details["published_count"] == 1
+    assert published.details["pending_count"] == 0
+
+    empty = collect_store_listing(channel_id="empty", name="empty", listings=[])
+    assert empty.health == "unconfigured"
+    assert empty.errors == []
+
+
+def test_products_json_declares_chattable_pro_and_store_links() -> None:
+    cfg = load_products_config(ROOT / "products.json")
+    by_id = {p["id"]: p for p in cfg["products"]}
+
+    chattable = by_id["chattable_pro"]
+    assert chattable["connector"] == "gumroad"
+    assert chattable["config"]["product_id"] == "-MoFXcJUfSifdVKyY7o8FQ=="
+    assert chattable["url"] == "https://9413612092659.gumroad.com/l/chattable-pro"
+
+    stores = by_id["chattable_store_listings"]["config"]["listings"]
+    chrome = next(l for l in stores if l["store"] == "Chrome Web Store")
+    edge = next(l for l in stores if l["store"] == "Microsoft Edge Add-ons")
+    assert chrome["extension_id"] == "gfihfoihjnlghgjdbbbgkjamblibgpni"
+    assert chrome["status"] == "pending_review"
+    assert edge["crx_id"] == "ekbeabkhlfkgncbcabmcfbgijfmangpe"
+    assert edge["store_id"] == "0RDCKFKPRS7P"
+    assert edge["product_id"] == "2c5d5a2f-ae84-4542-842a-5b80e99084dc"
+    assert edge["dashboard_url"] == "https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview"
+
+    # Every Gumroad line is pinned, so the three Gumroad products are counted exactly once.
+    pinned = [
+        by_id["chattable_pro"]["config"]["product_id"],
+        *by_id["gumroad_template_pack"]["config"]["product_ids"],
+    ]
+    assert len(set(pinned)) == 3
 
 
 def test_dashboard_json_schema_90day_history_and_error_resolution(tmp_path: Path) -> None:

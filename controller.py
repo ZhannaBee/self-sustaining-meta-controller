@@ -8,7 +8,10 @@ and error telemetry across:
   - Numerai v6.0 Cloud Model (GraphQL)
   - 1호기 CleanParse A2A Micro-API (/health + /v1/admin/revenue)
   - 2호기 Apify SaaS Monitor (Apify v2 API: runs, errors, users, PPE revenue)
-  - 3호기 Gumroad 템플릿 팩 (Gumroad v2 API: sales count & cumulative USD)
+  - 3호기 Gumroad 템플릿 팩 (Gumroad v2 API: pinned product_ids)
+  - 4호기 ChatTable Pro (Gumroad v2 API: single product_id)
+  - 4호기 스토어 등록정보 (Chrome Web Store / Edge Add-ons: declared listing metadata)
+  - Agensi.io 스킬 (marketplace listing metadata)
   - Any future product added declaratively to `products.json`
 
 Outputs:
