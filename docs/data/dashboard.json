@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-03T19:46:21.758687+00:00",
+  "generated_at_utc": "2026-12-04T02:00:22.717309+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
@@ -30,7 +30,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 299.36,
+      "latency_ms": 222.07,
       "summary": "Round=1412 | Latest Sub=R1412 (ON-TIME) | CORR=0.0038 | Stake=0.00 NMR",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -45,6 +45,8 @@
         ],
         "submitted_current_round": true,
         "latest_scores": {
+          "corr_w_meta_model": 0.459154,
+          "cwbm": 0.527257,
           "canon_neutral_bmc": -0.000382,
           "canon_neutral_corr": 0.003771,
           "canon_neutral_mmc": -0.00067,
@@ -83,7 +85,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 237.33,
+      "latency_ms": 161.04,
       "summary": "HTTP 200 OK (1.0.0) | Billable=1, EstRev=$0.0000, Keys=1",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -131,7 +133,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0022,
       "projected_monthly_revenue_usd": 0.0022,
-      "latency_ms": 105.87,
+      "latency_ms": 562.92,
       "summary": "Users=1 (30d=0) | Recent Runs: 4 ok / 0 fail (100.0%) | Rev=$0.0022",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -162,7 +164,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 160.28,
+      "latency_ms": 256.07,
       "summary": "Products=3 (Published=3) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -231,6 +233,16 @@
     },
     {
       "date": "2026-12-03",
+      "total_usd": 0.0022,
+      "by_channel": {
+        "numerai_v6": 0.0,
+        "cleanparse_api": 0.0,
+        "apify_saas_monitor": 0.0022,
+        "gumroad_template_pack": 0.0
+      }
+    },
+    {
+      "date": "2026-12-04",
       "total_usd": 0.0022,
       "by_channel": {
         "numerai_v6": 0.0,
