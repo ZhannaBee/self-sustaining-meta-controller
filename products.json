@@ -173,6 +173,56 @@
       }
     },
     {
+      "id": "tubenote_pro",
+      "name": "6호기: TubeNote Pro (Gumroad)",
+      "category": "Browser Extension",
+      "connector": "gumroad",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://9413612092659.gumroad.com/l/tubenote-pro",
+      "description": "TubeNote — Clean YouTube Transcript & AI Summary Exporter (Chrome/Edge MV3, ZhannaBee/tubenote-ai-extension). $9 one-time Gumroad license with auto-issued keys; sales & USD revenue read from the Gumroad Products API.",
+      "config": {
+        "token_env": "GUMROAD_ACCESS_TOKEN",
+        "product_id": "IoKK9DTUHoq8MzoLXXajgA==",
+        "timeout_sec": 15.0
+      }
+    },
+    {
+      "id": "tubenote_store_listings",
+      "name": "6호기 스토어: Chrome · Edge",
+      "category": "Extension Store",
+      "connector": "store_listing",
+      "enabled": true,
+      "marginal_cost_usd": 0.0,
+      "url": "https://chrome.google.com/webstore/devconsole/19da4cf0-10df-4986-a2cc-09f4e4fc15c6/npfdfmmiddoiigokbebhaciccbgodaai/edit",
+      "description": "TubeNote 의 Chrome Web Store / Microsoft Edge Add-ons 등록 정보(확장 ID·CRX ID·상점 ID·공개 URL·심사 상태)를 대시보드에 집계합니다. 수익은 6호기(Gumroad) 채널에서만 계산되어 중복 집계되지 않습니다.",
+      "config": {
+        "status_as_of": "2026-12-09",
+        "notes": "심사 상태는 Chrome 개발자 대시보드·Edge 파트너 센터에서 확인한 값을 선언한 것입니다(파트너 API 자격 증명 없음). Edge는 2026-12-09 제출 후 In review. Chrome은 게시자 계정의 확장 프로그램 한도(2/2)에 막혀 제출 버튼이 잠겨 있고, 패키지·등록정보·개인정보 답변·배포까지 초안이 완성된 상태입니다(한도 상향은 계정 기간·활동 요구사항 미충족으로 현재 신청 불가). 한도가 풀리면 제출하고 상태를 갱신하세요.",
+        "listings": [
+          {
+            "store": "Chrome Web Store",
+            "status": "blocked_account_limit",
+            "status_label": "한도 대기 (초안 완료)",
+            "extension_id": "npfdfmmiddoiigokbebhaciccbgodaai",
+            "url": "https://chrome.google.com/webstore/devconsole/19da4cf0-10df-4986-a2cc-09f4e4fc15c6/npfdfmmiddoiigokbebhaciccbgodaai/edit",
+            "dashboard_url": "https://chrome.google.com/webstore/devconsole/19da4cf0-10df-4986-a2cc-09f4e4fc15c6",
+            "publisher": "CleanParse Lab"
+          },
+          {
+            "store": "Microsoft Edge Add-ons",
+            "status": "in_review",
+            "status_label": "In review",
+            "store_id": "0RDCKF53470Q",
+            "crx_id": "bpchdlincifbgellafnilmffigjnjjoj",
+            "product_id": "4255aa17-0cac-4b69-ba66-2504169961b9",
+            "url": "https://microsoftedge.microsoft.com/addons/detail/bpchdlincifbgellafnilmffigjnjjoj",
+            "dashboard_url": "https://partner.microsoft.com/en-us/dashboard/microsoftedge/overview"
+          }
+        ]
+      }
+    },
+    {
       "id": "agensi_skill_listing",
       "name": "Agensi.io: SaaS Pricing Changelog Delta Monitor",
       "category": "Skill Marketplace",
