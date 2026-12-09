@@ -1,6 +1,6 @@
 # Autonomous Portfolio Revenue & Error Control Report
 
-- **Generated (UTC):** `2026-12-09T07:35:42.214260+00:00`
+- **Generated (UTC):** `2026-12-09T13:22:49.896076+00:00`
 - **Global Circuit Breaker:** **🟢 ACTIVE**
 - **Self-Sustaining Status:** `NO (Accumulating)`
 - **Active Unresolved Errors:** `0`
@@ -20,13 +20,13 @@
 
 | Channel | Category | Health | State | Cumul. Revenue | Latency | Telemetry Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Numerai v6.0 Cloud Model** | `Quant ML` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `329 ms` | Round=1415 \| Latest Sub=R1414 (ON-TIME) \| CORR=-0.0105 \| Stake=0.00 NMR |
-| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `519 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
-| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0022` | `190 ms` | Users=1 (30d=0) \| Recent Runs: 4 ok / 0 fail (100.0%) \| Rev=$0.0022 |
-| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `319 ms` | [2 pinned product(s)] Products=2 (Published=2) \| Sales=0 \| Revenue=$0.00 |
-| **4호기: ChatTable Pro (Gumroad)** | `Browser Extension` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `107 ms` | [1 pinned product(s)] Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
+| **Numerai v6.0 Cloud Model** | `Quant ML` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `171 ms` | Round=1416 \| Latest Sub=R1416 (SELF-HEALED fallback=2f5e8285) \| Rows=7021 \| Stake=0.00 NMR |
+| **1호기: CleanParse A2A API** | `Micro-API` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `231 ms` | HTTP 200 OK (1.0.0) \| Billable=0, EstRev=$0.0000, Keys=0 |
+| **2호기: Apify SaaS Monitor** | `Apify PPE Actor` | ✅ healthy | **🟢 ACTIVE** | `$0.0022` | `545 ms` | Users=1 (30d=0) \| Recent Runs: 4 ok / 0 fail (100.0%) \| Rev=$0.0022 |
+| **3호기: Gumroad 템플릿 팩** | `Digital Product` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `483 ms` | [2 pinned product(s)] Products=2 (Published=2) \| Sales=0 \| Revenue=$0.00 |
+| **4호기: ChatTable Pro (Gumroad)** | `Browser Extension` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `206 ms` | [1 pinned product(s)] Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
 | **4호기 스토어: Chrome · Edge** | `Extension Store` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `0 ms` | Chrome Web Store: 검토 대기 중 \| Microsoft Edge Add-ons: In review \| Live=0/2 (Pending=2) \| as of 2026-12-04 |
-| **5호기: PromptKit Pro (Gumroad)** | `Browser Extension` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `166 ms` | [1 pinned product(s)] Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
+| **5호기: PromptKit Pro (Gumroad)** | `Browser Extension` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `215 ms` | [1 pinned product(s)] Products=1 (Published=1) \| Sales=0 \| Revenue=$0.00 |
 | **5호기 스토어: Chrome · Edge** | `Extension Store` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `0 ms` | Chrome Web Store: 검토 대기 중 \| Microsoft Edge Add-ons: In review \| Live=0/2 (Pending=2) \| as of 2026-12-04 |
 | **Agensi.io: SaaS Pricing Changelog Delta Monitor** | `Skill Marketplace` | ✅ healthy | **🟢 ACTIVE** | `$0.0000` | `0 ms` | Agensi.io: Live \| Live=1/1 (Pending=0) \| as of 2026-12-03 |
 

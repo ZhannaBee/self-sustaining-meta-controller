@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-09T07:35:42.214260+00:00",
+  "timestamp_utc": "2026-12-09T13:22:49.896076+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -20,19 +20,19 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 328.82,
+      "latency_ms": 171.27,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
-      "summary": "Round=1415 | Latest Sub=R1414 (ON-TIME) | CORR=-0.0105 | Stake=0.00 NMR",
+      "summary": "Round=1416 | Latest Sub=R1416 (SELF-HEALED fallback=2f5e8285) | Rows=7021 | Stake=0.00 NMR",
       "details": {
         "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
-        "current_round": 1415,
-        "latest_submitted_round": 1414,
+        "current_round": 1416,
+        "latest_submitted_round": 1416,
         "submitted_rounds_recent": [
+          1416,
           1414,
           1412,
           1410,
-          1409,
-          1407
+          1409
         ],
         "submitted_current_round": true,
         "latest_scores": {
@@ -61,6 +61,21 @@
           "triggerStatus": "model_failed",
           "updatedAt": "2026-11-26T14:19:58Z",
           "validationStatus": "invalid"
+        },
+        "self_healing": {
+          "attempted": true,
+          "succeeded": true,
+          "dry_run": false,
+          "submission_id": "2f5e8285-76f6-4810-9105-7188a5fa5f18",
+          "round_number": 1416,
+          "live_date": "2026-12-08",
+          "n_rows": 7021,
+          "pred_min": 7.1e-05,
+          "pred_max": 0.999929,
+          "pred_mean": 0.5,
+          "elapsed_sec": 7.74,
+          "error": null,
+          "status": "recovered"
         }
       },
       "error": null,
@@ -77,7 +92,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 518.9,
+      "latency_ms": 231.49,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
@@ -118,7 +133,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0022,
       "projected_monthly_revenue_usd": 0.0022,
-      "latency_ms": 189.62,
+      "latency_ms": 544.87,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Users=1 (30d=0) | Recent Runs: 4 ok / 0 fail (100.0%) | Rev=$0.0022",
       "details": {
@@ -150,7 +165,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 318.94,
+      "latency_ms": 483.46,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[2 pinned product(s)] Products=2 (Published=2) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -195,7 +210,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 106.96,
+      "latency_ms": 206.07,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -286,7 +301,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 165.81,
+      "latency_ms": 215.16,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -1097,6 +1112,25 @@
     },
     {
       "timestamp_utc": "2026-12-09T07:35:42.214260+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0022,
+      "cumulative_revenue_usd": 0.0022,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.01,
+      "channel_states": {
+        "numerai_v6": "ACTIVE",
+        "cleanparse_api": "ACTIVE",
+        "apify_saas_monitor": "ACTIVE",
+        "gumroad_template_pack": "ACTIVE",
+        "chattable_pro": "ACTIVE",
+        "chattable_store_listings": "ACTIVE",
+        "promptkit_pro": "ACTIVE",
+        "promptkit_store_listings": "ACTIVE",
+        "agensi_skill_listing": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-09T13:22:49.896076+00:00",
       "global_state": "ACTIVE",
       "effective_reserve_usd": 20.0022,
       "cumulative_revenue_usd": 0.0022,
