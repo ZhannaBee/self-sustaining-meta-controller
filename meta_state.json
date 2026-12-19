@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-18T18:36:30.686352+00:00",
+  "timestamp_utc": "2026-12-19T00:41:44.064861+00:00",
   "global_state": "ACTIVE",
   "self_sustaining": false,
   "monthly_sub_target_usd": 20.0,
@@ -20,7 +20,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 296.98,
+      "latency_ms": 173.14,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Round=1423 | Latest Sub=R1422 (ON-TIME) | CORR=0.0294 | Stake=0.00 NMR",
       "details": {
@@ -77,7 +77,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 543.52,
+      "latency_ms": 196.72,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "details": {
@@ -118,7 +118,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0022,
       "projected_monthly_revenue_usd": 0.0022,
-      "latency_ms": 160.67,
+      "latency_ms": 409.07,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Users=1 (30d=0) | Recent Runs: 4 ok / 0 fail (100.0%) | Rev=$0.0022",
       "details": {
@@ -150,7 +150,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 372.92,
+      "latency_ms": 716.25,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[2 pinned product(s)] Products=2 (Published=2) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -195,7 +195,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 109.23,
+      "latency_ms": 200.95,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -232,7 +232,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 0.02,
+      "latency_ms": 0.01,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "Chrome Web Store: 검토 대기 중 | Microsoft Edge Add-ons: In review | Live=0/2 (Pending=2) | as of 2026-12-04",
       "details": {
@@ -286,7 +286,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 165.99,
+      "latency_ms": 258.18,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -377,7 +377,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 109.72,
+      "latency_ms": 199.11,
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "details": {
@@ -2003,6 +2003,27 @@
     },
     {
       "timestamp_utc": "2026-12-18T18:36:30.686352+00:00",
+      "global_state": "ACTIVE",
+      "effective_reserve_usd": 20.0022,
+      "cumulative_revenue_usd": 0.0022,
+      "runway_days": 30.0,
+      "monthly_coverage_pct": 0.01,
+      "channel_states": {
+        "numerai_v6": "ACTIVE",
+        "cleanparse_api": "ACTIVE",
+        "apify_saas_monitor": "ACTIVE",
+        "gumroad_template_pack": "ACTIVE",
+        "chattable_pro": "ACTIVE",
+        "chattable_store_listings": "ACTIVE",
+        "promptkit_pro": "ACTIVE",
+        "promptkit_store_listings": "ACTIVE",
+        "tubenote_pro": "ACTIVE",
+        "tubenote_store_listings": "ACTIVE",
+        "agensi_skill_listing": "ACTIVE"
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-19T00:41:44.064861+00:00",
       "global_state": "ACTIVE",
       "effective_reserve_usd": 20.0022,
       "cumulative_revenue_usd": 0.0022,
