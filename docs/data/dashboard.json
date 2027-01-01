@@ -1,22 +1,22 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2027-01-01T14:36:32.840446+00:00",
+  "generated_at_utc": "2027-01-01T23:17:46.374859+00:00",
   "global": {
     "state": "ACTIVE",
     "self_sustaining": false,
     "monthly_goal_usd": 20.0,
-    "total_cumulative_revenue_usd": 0.0022,
-    "projected_monthly_revenue_usd": 0.0022,
-    "goal_progress_pct": 0.01,
-    "monthly_coverage_pct": 0.01,
-    "effective_reserve_usd": 20.0022,
+    "total_cumulative_revenue_usd": 0.0,
+    "projected_monthly_revenue_usd": 0.0,
+    "goal_progress_pct": 0.0,
+    "monthly_coverage_pct": 0.0,
+    "effective_reserve_usd": 20.0,
     "runway_days": 30.0,
     "total_channels": 11,
-    "healthy_channels": 11,
+    "healthy_channels": 10,
     "degraded_channels": 0,
-    "down_channels": 0,
+    "down_channels": 1,
     "unconfigured_channels": 0,
-    "unresolved_error_count": 0
+    "unresolved_error_count": 1
   },
   "channels": [
     {
@@ -30,8 +30,8 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 294.11,
-      "summary": "Round=1433 | Latest Sub=R1433 (SELF-HEALED fallback=97258f89) | Rows=6969 | Stake=0.00 NMR",
+      "latency_ms": 329.52,
+      "summary": "Round=1433 | Latest Sub=R1433 (ON-TIME) | CORR=-0.0318 | Stake=0.00 NMR",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
         "model_id": "71d8744e-2d6d-4522-9720-9c70d50e9e08",
@@ -48,13 +48,13 @@
         "latest_scores": {
           "corr_w_meta_model": 0.454572,
           "cwbm": 0.523085,
-          "canon_neutral_bmc": -0.002194,
-          "canon_neutral_corr": -0.005949,
-          "canon_neutral_mmc": -0.013524,
-          "neutral_bmc": -0.002194,
-          "neutral_corr": -0.005949,
-          "neutral_mmc": -0.013524,
-          "season_score": -0.48037
+          "canon_neutral_bmc": -0.039073,
+          "canon_neutral_corr": -0.031798,
+          "canon_neutral_mmc": -0.040413,
+          "neutral_bmc": -0.039073,
+          "neutral_corr": -0.031798,
+          "neutral_mmc": -0.040413,
+          "season_score": -1.547601
         },
         "at_risk_nmr": 0.0,
         "payout_settled_nmr": 0.0,
@@ -71,21 +71,6 @@
           "triggerStatus": "model_failed",
           "updatedAt": "2026-11-26T14:19:58Z",
           "validationStatus": "invalid"
-        },
-        "self_healing": {
-          "attempted": true,
-          "succeeded": true,
-          "dry_run": false,
-          "submission_id": "97258f89-5e83-45ef-8b83-5b7b1c2a658b",
-          "round_number": 1433,
-          "live_date": "2026-12-31",
-          "n_rows": 6969,
-          "pred_min": 7.2e-05,
-          "pred_max": 0.999928,
-          "pred_mean": 0.5,
-          "elapsed_sec": 8.04,
-          "error": null,
-          "status": "recovered"
         }
       },
       "error": null
@@ -101,7 +86,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 447.49,
+      "latency_ms": 550.96,
       "summary": "HTTP 200 OK (1.0.0) | Billable=0, EstRev=$0.0000, Keys=0",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -136,30 +121,19 @@
       "category": "Apify PPE Actor",
       "connector": "apify_actor",
       "url": "https://console.apify.com/actors",
-      "health": "healthy",
-      "state": "ACTIVE",
+      "health": "down",
+      "state": "HIBERNATE",
       "marginal_cost_usd": 0.0,
-      "cumulative_revenue_usd": 0.0022,
-      "projected_monthly_revenue_usd": 0.0022,
-      "latency_ms": 323.48,
-      "summary": "Users=1 (30d=0) | Recent Runs: 4 ok / 0 fail (100.0%) | Rev=$0.0022",
-      "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
+      "cumulative_revenue_usd": 0.0,
+      "projected_monthly_revenue_usd": 0.0,
+      "latency_ms": 55.5,
+      "summary": "Apify API unreachable: HTTP Error 502: Bad Gateway",
+      "action": "Channel unreachable/down (HTTP Error 502: Bad Gateway). Investigate and restore endpoint before resuming.",
       "metrics": {
         "configured": true,
-        "actor_id": "sObe6l6HHksM31l78",
-        "actor_title": "SaaS Pricing & Changelog Monitor — $0.01/company",
-        "total_users": 1,
-        "users_30d": 0,
-        "total_runs": 4,
-        "recent_runs_checked": 4,
-        "recent_succeeded": 4,
-        "recent_failed": 0,
-        "recent_running": 0,
-        "success_rate_pct": 100.0,
-        "charged_events_recent": 0,
-        "estimated_revenue_usd": 0.0022
+        "actor_id": "sObe6l6HHksM31l78"
       },
-      "error": null
+      "error": "HTTP Error 502: Bad Gateway"
     },
     {
       "id": "gumroad_template_pack",
@@ -172,7 +146,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 530.82,
+      "latency_ms": 361.63,
       "summary": "[2 pinned product(s)] Products=2 (Published=2) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -216,7 +190,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 223.3,
+      "latency_ms": 77.12,
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -305,7 +279,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 273.22,
+      "latency_ms": 181.26,
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -394,7 +368,7 @@
       "marginal_cost_usd": 0.0,
       "cumulative_revenue_usd": 0.0,
       "projected_monthly_revenue_usd": 0.0,
-      "latency_ms": 167.7,
+      "latency_ms": 152.2,
       "summary": "[1 pinned product(s)] Products=1 (Published=1) | Sales=0 | Revenue=$0.00",
       "action": "Healthy and within ROI/runway guardrails — continue automated execution.",
       "metrics": {
@@ -1022,11 +996,11 @@
     },
     {
       "date": "2027-01-01",
-      "total_usd": 0.0022,
+      "total_usd": 0.0,
       "by_channel": {
         "numerai_v6": 0.0,
         "cleanparse_api": 0.0,
-        "apify_saas_monitor": 0.0022,
+        "apify_saas_monitor": 0.0,
         "gumroad_template_pack": 0.0,
         "chattable_pro": 0.0,
         "chattable_store_listings": 0.0,
@@ -1040,6 +1014,16 @@
   ],
   "errors": [
     {
+      "timestamp_utc": "2027-01-01T23:17:45.602258+00:00",
+      "channel_id": "apify_saas_monitor",
+      "channel_name": "2호기: Apify SaaS Monitor",
+      "severity": "critical",
+      "source": "http",
+      "status_code": 502,
+      "message": "Apify API error: HTTPError: HTTP Error 502: Bad Gateway",
+      "resolved": false
+    },
+    {
       "timestamp_utc": "2026-12-01T08:16:44.972406+00:00",
       "channel_id": "numerai_v6",
       "channel_name": "Numerai v6.0 Cloud Model",
@@ -1051,6 +1035,7 @@
     }
   ],
   "recommended_actions": [
+    "[2호기: Apify SaaS Monitor -> HIBERNATE] Channel unreachable/down (HTTP Error 502: Bad Gateway). Investigate and restore endpoint before resuming.",
     "[Self-Sustain Gap] Need +$20.00/mo more recurring revenue to reach 100% coverage of $20.00/mo target."
   ]
 }
